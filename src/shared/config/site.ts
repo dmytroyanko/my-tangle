@@ -2,3 +2,7 @@
 export const siteUrl = process.env.SITE_URL || 'https://my-tangle.com.ua'
 
 export const siteName = 'My-Tangle'
+
+// The social preview of pages without a photo of their own (home, contacts, articles): the home banner
+// cropped to 1200×630.
+export const defaultOgImage = { url: '/og-image.jpg', width: 1200, height: 630 }

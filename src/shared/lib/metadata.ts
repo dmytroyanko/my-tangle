@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import { siteName } from '@/shared/config'
+import { defaultOgImage, siteName } from '@/shared/config'
 import { alternates, type Locale } from '@/shared/i18n'
 
 import type { ImageData } from './media'
@@ -32,7 +32,7 @@ export function pageMetadata({
       title,
       description,
       siteName,
-      images: image ? [image] : undefined,
+      images: [image ?? defaultOgImage],
     },
   }
 }

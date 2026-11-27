@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
-import { absoluteUrl, alternates, type Locale } from '@/shared/i18n'
+import { absoluteUrl, type Locale } from '@/shared/i18n'
+import { pageMetadata } from '@/shared/lib/metadata'
 import { storeJsonLd } from '@/shared/lib/structured-data'
 import { JsonLd } from '@/shared/ui/json-ld'
 import { BundleDiscount } from '@/widgets/bundle-discount'
@@ -14,9 +15,17 @@ import { HomeHero } from '@/widgets/home-hero'
 export const dynamic = 'force-dynamic'
 
 // Canonical and hreflang are set per page, so pages without them (e.g. 404) do not point at the home page.
+// The title keeps the old site's brand queries ("Tangle Teezer", "тангл тизер"): the home page gets almost
+// all search clicks (docs/seo/search-console.md).
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
-  return { alternates: alternates(locale, '/') }
+  const t = await getTranslations({ locale, namespace: 'HomeMeta' })
+  return pageMetadata({
+    locale: locale as Locale,
+    paths: '/',
+    title: t('title'),
+    description: t('description'),
+  })
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {

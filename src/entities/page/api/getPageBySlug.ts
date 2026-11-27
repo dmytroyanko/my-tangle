@@ -36,6 +36,8 @@ export const getPageBySlug = cache(
     return {
       id: page.id,
       title: page.title,
+      // A guide (Article structured data) or a service page (WebPage).
+      isArticle: page.isArticle ?? false,
       content: page.content ?? null,
       // Questions under the text, by topic; the plain-text answer is for structured data.
       faq: (page.faq ?? []).map((group) => ({

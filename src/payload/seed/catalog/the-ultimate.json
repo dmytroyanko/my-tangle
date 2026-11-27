@@ -185,6 +185,7 @@
       "colours": [
         {
           "name": "Jet Black",
+          "sku": "5060630047955",
           "color": "#1f1f21",
           "inStock": true,
           "images": [
@@ -196,6 +197,7 @@
         },
         {
           "name": "Millennial Pink",
+          "sku": "5060630047979",
           "color": "#f1c1c9",
           "inStock": true,
           "images": [
@@ -207,6 +209,7 @@
         },
         {
           "name": "Lilac Cloud",
+          "sku": "5060926682334",
           "color": "#c9b7e4",
           "inStock": true,
           "images": [

@@ -63,6 +63,7 @@ export async function CategoryPage({
             variants: series.variants.map((variant) => ({
               name: withBrand(category.brand, `${series.title} ${variant.name}`),
               url: absoluteUrl(locale, `/${variant.slug}`),
+              sku: variant.sku,
               image: variant.images[0] && new URL(variant.images[0].url, siteUrl).href,
               price: variant.price,
               inStock: variant.inStock,

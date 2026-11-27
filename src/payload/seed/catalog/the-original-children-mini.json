@@ -193,6 +193,7 @@
       "colours": [
         {
           "name": "Rainbow Unicorn",
+          "sku": "5060630042752",
           "color": "#f6c3d4",
           "inStock": true,
           "fullPrice": 659,
@@ -205,6 +206,7 @@
         },
         {
           "name": "Unicorn Magic",
+          "sku": "5060630042707",
           "color": "#e993c6",
           "inStock": true,
           "fullPrice": 659,
@@ -217,6 +219,7 @@
         },
         {
           "name": "Millennial Pink",
+          "sku": "5060630042998",
           "color": "#ecc6cc",
           "inStock": true,
           "images": [
@@ -228,6 +231,7 @@
         },
         {
           "name": "Marine Splash",
+          "sku": "5060630040185",
           "color": "#a9dcc6",
           "inStock": true,
           "images": [
@@ -237,6 +241,7 @@
         },
         {
           "name": "Buttercup Yellow",
+          "sku": "5060926686837",
           "color": "#f3cf8e",
           "inStock": true,
           "images": [
@@ -244,6 +249,18 @@
             "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/ButtercupYellow_ORM_PDP_5.png",
             "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/ButtercupYellow_ORM_PDP_3.png",
             "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/ButtercupYellow_ORM_PDP_4.png"
+          ]
+        },
+        {
+          "name": "Orange Multi",
+          "sku": "5060926684567",
+          "color": "#f26a3d",
+          "inStock": true,
+          "images": [
+            "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/OrangeSafari_ORM_PDP_1.png",
+            "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/OrangeSafari_ORM_PDP_5.png",
+            "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/OrangeSafari_ORM_PDP_3.png",
+            "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/OrangeSafari_ORM_PDP_4.png"
           ]
         }
       ]
@@ -309,6 +326,7 @@
       "colours": [
         {
           "name": "150 мл",
+          "sku": "5060630046521",
           "inStock": true,
           "images": [
             "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/Kids_DS_PDP_1.png",

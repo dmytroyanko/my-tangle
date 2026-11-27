@@ -14,6 +14,8 @@ export type ProductVariant = {
   // Price before the discount, shown crossed out.
   fullPrice: number | null
   inStock: boolean
+  // Article number, shown on the product page and in its structured data; null until filled in.
+  sku: string | null
   images: ImageData[]
 }
 

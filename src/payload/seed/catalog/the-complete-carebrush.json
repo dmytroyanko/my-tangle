@@ -143,6 +143,7 @@
       "colours": [
         {
           "name": "Glossed Raspberry",
+          "sku": "5056851300030",
           "color": "#a8274a",
           "inStock": true,
           "images": [
@@ -154,6 +155,7 @@
         },
         {
           "name": "Halo White",
+          "sku": "5056851300023",
           "color": "#ece9df",
           "inStock": true,
           "images": [
@@ -165,6 +167,7 @@
         },
         {
           "name": "Satin Rose",
+          "sku": "5056851300009",
           "color": "#e8a3b0",
           "inStock": true,
           "images": [
@@ -176,6 +179,7 @@
         },
         {
           "name": "Glistening Jade",
+          "sku": "5056851300016",
           "color": "#9cc8a8",
           "inStock": true,
           "images": [
@@ -254,6 +258,7 @@
       "colours": [
         {
           "name": "Glazed Mocha",
+          "sku": "5056851300047",
           "color": "#c99a80",
           "inStock": true,
           "images": [
@@ -265,6 +270,7 @@
         },
         {
           "name": "Radiant Teal",
+          "sku": "5056851300054",
           "color": "#3f6f80",
           "inStock": true,
           "images": [
@@ -343,6 +349,7 @@
       "colours": [
         {
           "name": "Velvet Purple",
+          "sku": "5056851300061",
           "color": "#b4a3d6",
           "inStock": true,
           "images": [

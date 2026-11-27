@@ -189,6 +189,7 @@
       "colours": [
         {
           "name": "Purple & Grey",
+          "sku": "5060173378356",
           "color": "#5b3a8c",
           "inStock": true,
           "images": [
@@ -231,7 +232,8 @@
           ]
         },
         {
-          "name": "Pink & Green",
+          "name": "Mint Pink",
+          "sku": "5060926680453",
           "color": "#f2a7bd",
           "inStock": false,
           "images": [
@@ -332,7 +334,8 @@
       ],
       "colours": [
         {
-          "name": "Navy Sky",
+          "name": "Blue",
+          "sku": "5060630041694",
           "color": "#2e3f73",
           "inStock": true,
           "images": [
@@ -434,6 +437,7 @@
       "colours": [
         {
           "name": "Pink & Yellow",
+          "sku": "5060173378363",
           "color": "#f4a6b8",
           "inStock": false,
           "images": [
@@ -477,6 +481,7 @@
         },
         {
           "name": "Blue & Grey",
+          "sku": "5060926680576",
           "color": "#3f5f8a",
           "inStock": true,
           "images": [
@@ -679,6 +684,7 @@
       "colours": [
         {
           "name": "Green",
+          "sku": "5060926680415",
           "color": "#a8e2c0",
           "inStock": true,
           "images": [
@@ -723,7 +729,7 @@
         {
           "name": "Millennial Pink",
           "color": "#f2c3cf",
-          "inStock": true,
+          "inStock": false,
           "images": [
             {
               "url": "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/Pet_Pink_Cat_PDP_1.png",
@@ -822,7 +828,8 @@
       ],
       "colours": [
         {
-          "name": "Pistachio",
+          "name": "Green",
+          "sku": "5060630040901",
           "color": "#bfe3b4",
           "inStock": false,
           "images": [

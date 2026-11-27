@@ -33,6 +33,8 @@ type PageFile = {
   footerOrder?: number
   // The offer or the privacy policy, linked from the checkout.
   serviceRole?: 'offer' | 'privacy'
+  // A guide (how to clean, how to tell an original): Article structured data instead of WebPage.
+  isArticle?: boolean
   meta: { title: Localized<string>; description: Localized<string> }
   images?: { key: string; url: ImageSource; alt: Localized<string> }[]
   // Key of the photo for social previews and structured data.
@@ -87,6 +89,7 @@ async function importPage(payload: Payload, page: PageFile) {
       showInFooter: page.footerOrder !== undefined,
       footerOrder: page.footerOrder ?? 0,
       serviceRole: page.serviceRole ?? null,
+      isArticle: page.isArticle ?? false,
     },
     byLocale((locale) => ({
       title: page.title[locale],

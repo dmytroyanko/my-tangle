@@ -511,6 +511,10 @@ export interface Page {
    * На цю сторінку посилається рядок згоди під кнопкою «Підтвердити замовлення»
    */
   serviceRole?: ('offer' | 'privacy') | null;
+  /**
+   * Корисна стаття (як мити, як відрізнити оригінал): у пошуку позначається як стаття з датою. Службові сторінки (оплата, FAQ, оферта) – без позначки
+   */
+  isArticle?: boolean | null;
   content?: {
     root: {
       type: string;
@@ -884,6 +888,7 @@ export interface PagesSelect<T extends boolean = true> {
   showInFooter?: T;
   footerOrder?: T;
   serviceRole?: T;
+  isArticle?: T;
   content?: T;
   faq?:
     | T

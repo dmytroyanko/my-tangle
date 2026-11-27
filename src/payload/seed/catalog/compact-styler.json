@@ -184,6 +184,7 @@
       "colours": [
         {
           "name": "Rose Gold Black",
+          "sku": "5060173372606",
           "color": "#2a2324",
           "inStock": true,
           "images": [
@@ -205,6 +206,7 @@
         },
         {
           "name": "Rose Gold Ivory",
+          "sku": "5060173373979",
           "color": "#f1e9df",
           "inStock": true,
           "images": [
@@ -217,6 +219,7 @@
         },
         {
           "name": "Pearlescent Matte",
+          "sku": "5060630046804",
           "color": "#dcd2ea",
           "inStock": true,
           "images": [
@@ -238,6 +241,7 @@
         },
         {
           "name": "Pink Matte Chrome",
+          "sku": "5060630045029",
           "color": "#ebc5cf",
           "inStock": true,
           "images": [

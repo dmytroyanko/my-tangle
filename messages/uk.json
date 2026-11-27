@@ -102,6 +102,7 @@
   },
   "ProductSpecs": {
     "title": "Характеристики",
+    "sku": "Артикул",
     "countries": {
       "tangle-teezer": "Велика Британія",
       "invisibobble": "Німеччина"

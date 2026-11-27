@@ -84,9 +84,9 @@ export function contactPageJsonLd({
   }
 }
 
-// An article (an information page). The shop is its author and publisher, with the same @id as on the home
-// page. Only the last change date is given: the pages were moved from the old site, so their creation date
-// here is not when they were written. `url` and `image` are absolute.
+// An article (a guide such as "How to clean"). The shop is its author and publisher, with the same @id as
+// on the home page. Only the last change date is given: the pages were moved from the old site, so their
+// creation date here is not when they were written. `url` and `image` are absolute.
 export function articleJsonLd({
   url,
   headline,
@@ -117,6 +117,33 @@ export function articleJsonLd({
   }
 }
 
+// A page that is not an article (delivery terms, the FAQ, the offer): what it is and that the shop runs it.
+// `url` is absolute.
+export function webPageJsonLd({
+  url,
+  name,
+  description,
+  dateModified,
+  locale,
+}: {
+  url: string
+  name: string
+  description?: string
+  dateModified: string
+  locale: string
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name,
+    description,
+    url,
+    dateModified,
+    inLanguage: locale,
+    publisher: { '@type': 'Organization', '@id': organizationId, name: siteName, url: siteUrl },
+  }
+}
+
 // Questions and answers shown on a page (answers as plain text).
 export function faqJsonLd(items: { question: string; answer: string }[]) {
   return {
@@ -144,11 +171,16 @@ export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
   }
 }
 
+// The supplier's article numbers are EAN-13 barcodes; given as gtin13 as well, Google matches the product
+// exactly. A shorter shop code is only an sku.
+const gtin13 = (sku: string | null | undefined) => (sku && /^\d{13}$/.test(sku) ? sku : undefined)
+
 type ProductJsonLdInput = {
   name: string
   brand: string
   description?: string
   url: string
+  sku?: string | null
   images: string[]
   prices: number[]
   inStock: boolean
@@ -162,6 +194,7 @@ export function productJsonLd({
   brand,
   description,
   url,
+  sku,
   images,
   prices,
   inStock,
@@ -177,6 +210,8 @@ export function productJsonLd({
     name,
     description,
     url,
+    sku: sku || undefined,
+    gtin13: gtin13(sku),
     image: images,
     brand: { '@type': 'Brand', name: brand },
     additionalProperty: properties.length
@@ -205,7 +240,14 @@ type ProductGroupJsonLdInput = {
   // A stable id of the series, e.g. its slug.
   groupId: string
   // The colours, each a product page of its own.
-  variants: { name: string; url: string; image?: string; price: number; inStock: boolean }[]
+  variants: {
+    name: string
+    url: string
+    sku?: string | null
+    image?: string
+    price: number
+    inStock: boolean
+  }[]
 }
 
 // A series page: the series as a ProductGroup varying by colour, each colour with its own page and offer.
@@ -230,6 +272,8 @@ export function productGroupJsonLd({
       '@type': 'Product',
       name: variant.name,
       url: variant.url,
+      sku: variant.sku || undefined,
+      gtin13: gtin13(variant.sku),
       image: variant.image,
       offers: {
         '@type': 'Offer',

@@ -183,7 +183,7 @@
         {
           "name": "Onyx Black",
           "color": "#1e1e20",
-          "inStock": true,
+          "inStock": false,
           "images": [
             "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/OnyxBlack_Scalp_PDP_1.png",
             "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/OnyxBlack_Scalp_PDP_5.png",
@@ -193,6 +193,7 @@
         },
         {
           "name": "Seafoam Blue",
+          "sku": "5060926682303",
           "color": "#bfe3ea",
           "inStock": true,
           "images": [

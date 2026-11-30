@@ -158,7 +158,7 @@ CLEANUP_APPLY=1 pnpm payload run src/payload/seed/cleanup-media.ts
 
 ## Redirects at cutover
 
-The old Webflow site's URLs end in `.html` (`/kontakty.html`); without `.html` they return 404. At cutover every old (Russian) URL `/<slug>.html` is redirected with 301 to `/ru/<slug>`. URLs whose slug itself changed (catalog slugs got the full name with the brand on 2026-11-26), each straight to the new address, without a chain:
+The old Webflow site's URLs end in `.html` (`/kontakty.html`); without `.html` they return 404. Each of its indexed (Russian) pages redirects with 301 to its new address, without a chain (`legacyRedirects` in `next.config.ts`; query strings such as `utm_*` are kept); any other `.html` URL (`/thanks.html`) is a 404. The articles and contacts keep their slug, `/<slug>.html` to `/ru/<slug>`; URLs whose slug itself changed (catalog slugs got the full name with the brand on 2026-11-26):
 
 | Old URL | New URL |
 |---|---|

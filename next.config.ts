@@ -9,8 +9,35 @@ const dirname = path.dirname(__filename)
 
 const withNextIntl = createNextIntlPlugin('./src/shared/i18n/request.ts')
 
+// The old Webflow site (Russian, URLs ending in `.html`): each indexed page, straight to its new address (see
+// README, "Redirects at cutover"). Any other `.html` URL is a 404.
+const legacyRedirects: Record<string, string> = {
+  '/index.html': '/ru',
+  '/the-wet-detangler.html': '/ru/tangle-teezer-the-ultimate-detangler',
+  '/the-original.html': '/ru/tangle-teezer-the-ultimate-detangler',
+  '/the-complete-carebrush.html': '/ru/tangle-teezer-the-complete-carebrush',
+  '/the-original-children-mini.html': '/ru/tangle-teezer-the-original-children-mini',
+  '/compact-styler.html': '/ru/tangle-teezer-compact-styler',
+  '/easy-dry-go.html': '/ru/tangle-teezer-easy-dry-go',
+  '/round-tool.html': '/ru/tangle-teezer-easy-dry-go',
+  '/the-ultimate.html': '/ru/tangle-teezer-the-ultimate-styler',
+  '/back-combing-hairbrush.html': '/ru/tangle-teezer-back-combing-hairbrush',
+  '/the-scalp-exfoliator-and-massager.html': '/ru/tangle-teezer-the-scalp-exfoliator-and-massager',
+  '/rezinki-invisibobble.html': '/ru/rezinki-invisibobble',
+  '/kak-otlichit-original.html': '/ru/kak-otlichit-original',
+  '/kak-myt-tangle-teezer.html': '/ru/kak-myt-tangle-teezer',
+  '/kontakty.html': '/ru/kontakty',
+}
+
 const nextConfig: NextConfig = {
   output: 'standalone',
+  async redirects() {
+    return Object.entries(legacyRedirects).map(([source, destination]) => ({
+      source,
+      destination,
+      statusCode: 301,
+    }))
+  },
   images: {
     localPatterns: [
       {

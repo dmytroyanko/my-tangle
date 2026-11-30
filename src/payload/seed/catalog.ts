@@ -92,6 +92,8 @@ type Series = {
     name: string
     // Swatch colour; left out for a product without colours (a spray), which then shows no palette.
     color?: string
+    // Article number: the supplier's, an EAN-13 barcode; left out when the supplier does not have the colour.
+    sku?: string
     inStock: boolean
     // Only when it differs from the series' full price.
     fullPrice?: number
@@ -264,6 +266,7 @@ async function importCategory(payload: Payload, { category, series }: CatalogFil
         {
           category: holderId,
           colorName: colour.name,
+          sku: colour.sku ?? null,
           color: colour.color ?? null,
           inStock: colour.inStock,
           order: index,

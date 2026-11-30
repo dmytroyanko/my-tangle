@@ -52,6 +52,7 @@ export async function ProductPage({ product, others, path, locale, delivery, bun
           // The description shown on the page, not the meta description template.
           description: product.descriptionText ?? undefined,
           url: absoluteUrl(locale, path),
+          sku: variant.sku,
           images: variant.images.map((image) => new URL(image.url, siteUrl).href),
           prices: [variant.price],
           inStock: variant.inStock,
@@ -102,6 +103,7 @@ export async function ProductPage({ product, others, path, locale, delivery, bun
         <ProductSpecs
           specs={product.specs}
           brand={category.brand}
+          sku={variant.sku}
           className="mt-12 max-w-3xl md:mt-16"
         />
       </div>

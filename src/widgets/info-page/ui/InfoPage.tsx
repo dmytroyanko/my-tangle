@@ -2,9 +2,9 @@ import { getTranslations } from 'next-intl/server'
 import type { ReactNode } from 'react'
 
 import type { PageData } from '@/entities/page'
-import { siteUrl } from '@/shared/config'
+import { defaultOgImage, siteUrl } from '@/shared/config'
 import { absoluteUrl, type Locale } from '@/shared/i18n'
-import { articleJsonLd, faqJsonLd } from '@/shared/lib/structured-data'
+import { articleJsonLd, faqJsonLd, webPageJsonLd } from '@/shared/lib/structured-data'
 import { Breadcrumbs } from '@/shared/ui/breadcrumbs'
 import { FaqList } from '@/shared/ui/faq-list'
 import { JsonLd } from '@/shared/ui/json-ld'
@@ -28,14 +28,25 @@ export async function InfoPage({ page, path, locale, children }: Props) {
   return (
     <>
       <JsonLd
-        data={articleJsonLd({
-          url: absoluteUrl(locale, path),
-          headline: page.title,
-          description: page.meta.description ?? undefined,
-          image: page.meta.image ? new URL(page.meta.image.url, siteUrl).href : undefined,
-          dateModified: page.updatedAt,
-          locale,
-        })}
+        data={
+          page.isArticle
+            ? articleJsonLd({
+                url: absoluteUrl(locale, path),
+                headline: page.title,
+                description: page.meta.description ?? undefined,
+                // The social preview, else the shared one: Google wants an image for an article.
+                image: new URL((page.meta.image ?? defaultOgImage).url, siteUrl).href,
+                dateModified: page.updatedAt,
+                locale,
+              })
+            : webPageJsonLd({
+                url: absoluteUrl(locale, path),
+                name: page.title,
+                description: page.meta.description ?? undefined,
+                dateModified: page.updatedAt,
+                locale,
+              })
+        }
       />
       {page.faq.length > 0 && (
         <JsonLd

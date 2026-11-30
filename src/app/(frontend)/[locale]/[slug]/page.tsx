@@ -100,7 +100,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: page.meta.title || page.title,
     description: page.meta.description ?? undefined,
     image: page.meta.image,
-    type: 'article',
+    type: page.isArticle ? 'article' : undefined,
   })
 }
 

@@ -17,6 +17,7 @@ export function toVariant(product: Product): ProductVariant | null {
     price,
     fullPrice: product.fullPrice ?? null,
     inStock: product.inStock ?? true,
+    sku: product.sku?.trim() || null,
     images: (product.images ?? [])
       .map(toImage)
       .filter((image): image is ImageData => image !== null),

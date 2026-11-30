@@ -10,6 +10,7 @@ import { Link, type Locale } from '@/shared/i18n'
 import { Button } from '@/shared/ui/button'
 import { Logo } from '@/shared/ui/logo'
 
+import { getLocalizedPaths } from '../api/getLocalizedPaths'
 import { navIcons } from '../config/navigation'
 import { MobileMenu } from './MobileMenu'
 import { NavLink } from './NavLink'
@@ -23,6 +24,11 @@ export async function Header() {
   })
   // An icon value saved before an option was renamed has no image; such an item is left out, not broken.
   const navigation = menu.filter(({ icon }) => icon in navIcons)
+  // Without them the switcher still works, through the redirect from the other language's slug.
+  const localizedPaths = await getLocalizedPaths().catch((error) => {
+    console.error('Header:', error)
+    return []
+  })
 
   return (
     <header>
@@ -48,7 +54,7 @@ export async function Header() {
               </span>
             ))}
           </div>
-          <LocaleSwitcher />
+          <LocaleSwitcher localizedPaths={localizedPaths} />
         </div>
       </div>
 
@@ -80,7 +86,7 @@ export async function Header() {
                 </a>
               ))}
             </div>
-            <LocaleSwitcher className="text-base" />
+            <LocaleSwitcher localizedPaths={localizedPaths} className="text-base" />
           </MobileMenu>
 
           <Link

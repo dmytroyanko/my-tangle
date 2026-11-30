@@ -5,14 +5,17 @@ import { brands, type BrandKey } from '@/shared/config'
 import type { ProductSpec } from '../model/specKeys'
 
 // Characteristics of a product as a two-column list, always open: short facts read at a glance. Brand and
-// brand country come from the category's brand instead of each product.
+// brand country come from the category's brand instead of each product; the article number, when there is
+// one, is the last row, out of the way of the title and price.
 export async function ProductSpecs({
   specs,
   brand,
+  sku,
   className,
 }: {
   specs: ProductSpec[]
   brand: BrandKey
+  sku?: string | null
   className?: string
 }) {
   const t = await getTranslations('ProductSpecs')
@@ -20,6 +23,7 @@ export async function ProductSpecs({
     ...specs.map((spec) => ({ name: t(`keys.${spec.key}`), value: spec.value })),
     { name: t('keys.brand'), value: brands[brand] },
     { name: t('keys.brandCountry'), value: t(`countries.${brand}`) },
+    ...(sku ? [{ name: t('sku'), value: sku }] : []),
   ]
 
   return (

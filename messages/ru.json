@@ -32,6 +32,10 @@
     "streetAddress": "ул. Верховинная, 41",
     "locality": "Киев"
   },
+  "HomeMeta": {
+    "title": "Tangle Teezer Ukraine – Официальный сайт, купить расческу тангл тизер в Украине, Киев",
+    "description": "Оригинальные расчески Tangle Teezer: Ultimate Detangler, Complete Carebrush, Compact Styler, Easy Dry & Go, детские Mini и резинки Invisibobble. Доставка по Украине."
+  },
   "HomeHero": {
     "title": "<line>Инновационные расчески</line> <line>Tangle Teezer</line>",
     "lead": "Профессиональный уход за волосами в домашних условиях: легкое расчесывание без боли и ломкости для любого типа волос.",
@@ -98,6 +102,7 @@
   },
   "ProductSpecs": {
     "title": "Характеристики",
+    "sku": "Артикул",
     "countries": {
       "tangle-teezer": "Великобритания",
       "invisibobble": "Германия"

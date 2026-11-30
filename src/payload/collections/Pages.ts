@@ -67,6 +67,18 @@ export const Pages: CollectionConfig = {
         description: 'На цю сторінку посилається рядок згоди під кнопкою «Підтвердити замовлення»',
       },
     },
+    {
+      name: 'isArticle',
+      label: 'Стаття',
+      type: 'checkbox',
+      defaultValue: false,
+      // Article structured data (with dates) for guides; the other pages are a plain WebPage.
+      admin: {
+        position: 'sidebar',
+        description:
+          'Корисна стаття (як мити, як відрізнити оригінал): у пошуку позначається як стаття з датою. Службові сторінки (оплата, FAQ, оферта) – без позначки',
+      },
+    },
     { name: 'content', type: 'richText', localized: true },
     {
       name: 'faq',

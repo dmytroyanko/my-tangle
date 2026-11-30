@@ -132,7 +132,7 @@ Photos are not duplicated: the script finds already uploaded ones by file name.
 
 ### Information pages
 
-Articles and other information pages are imported the same way, one JSON file per page in `src/payload/seed/pages/`. Texts follow the manufacturer's, adapted for the shop. Each language has its own slug: Ukrainian by transliteration (`/yak-myty-tangle-teezer`, `/yak-vidriznyty-oryhinal`), Russian the old site's (`/ru/kak-myt-tangle-teezer`, `/ru/kak-otlichit-original`). A page opened by the other language's slug redirects to its own. A page can also have questions and answers grouped by topic (the FAQ, `/chasti-pytannia`), rendered with `FAQPage` structured data. They live at the site root next to categories: `/[slug]` shows a category if one has that slug, otherwise the page.
+Articles and other information pages are imported the same way, one JSON file per page in `src/payload/seed/pages/`. Texts follow the manufacturer's, adapted for the shop. Each language has its own slug: Ukrainian by transliteration (`/yak-myty-tangle-teezer`, `/yak-vidriznyty-oryhinal`), Russian the old site's (`/ru/kak-myt-tangle-teezer`, `/ru/kak-otlichit-original`). A page opened by the other language's slug redirects to its own. A page can also have questions and answers grouped by topic (the FAQ, `/chasti-pytannia`), rendered with `FAQPage` structured data. Guides (how to clean, how to tell an original) set `"isArticle": true` and get `Article` structured data; the other pages are a `WebPage`. They live at the site root next to categories: `/[slug]` shows a category if one has that slug, otherwise the page.
 
 ```bash
 pnpm payload run src/payload/seed/pages.ts                            # every page
@@ -158,7 +158,7 @@ CLEANUP_APPLY=1 pnpm payload run src/payload/seed/cleanup-media.ts
 
 ## Redirects at cutover
 
-The old Webflow site's URLs end in `.html` (`/kontakty.html`); without `.html` they return 404. At cutover every old (Russian) URL `/<slug>.html` is redirected with 301 to `/ru/<slug>`. URLs whose slug itself changed (catalog slugs got the full name with the brand on 2026-11-26), each straight to the new address, without a chain:
+The old Webflow site's URLs end in `.html` (`/kontakty.html`); without `.html` they return 404. Each of its indexed (Russian) pages redirects with 301 to its new address, without a chain (`legacyRedirects` in `next.config.ts`; query strings such as `utm_*` are kept); any other `.html` URL (`/thanks.html`) is a 404. The articles and contacts keep their slug, `/<slug>.html` to `/ru/<slug>`; URLs whose slug itself changed (catalog slugs got the full name with the brand on 2026-11-26):
 
 | Old URL | New URL |
 |---|---|
@@ -171,8 +171,11 @@ The old Webflow site's URLs end in `.html` (`/kontakty.html`); without `.html` t
 | `/back-combing-hairbrush.html` | `/ru/tangle-teezer-back-combing-hairbrush` |
 | `/the-scalp-exfoliator-and-massager.html` | `/ru/tangle-teezer-the-scalp-exfoliator-and-massager` |
 | `/rezinki-invisibobble.html` | `/ru/rezinki-invisibobble` (unchanged) |
+| `/the-original.html` | `/ru/tangle-teezer-the-ultimate-detangler` (The Original, renamed by the brand; not in the sitemap, still redirects on the old server) |
+| `/index.html` | `/ru` |
+| `/round-tool.html` | `/ru/tangle-teezer-easy-dry-go` (Round Tool, a blow-drying brush, discontinued; Easy Dry & Go is the closest) |
 
-Pet Teezer is a new category (not on the old site). Check the list against the crawl of the old site before cutover.
+Pet Teezer is a new category (not on the old site). The full inventory of the old site (titles, descriptions, H1, other URLs on its server) is in `docs/seo/old-site-crawl.md`.
 
 ## Docker (production)
 

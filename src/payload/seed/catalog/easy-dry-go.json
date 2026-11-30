@@ -178,6 +178,7 @@
       "colours": [
         {
           "name": "Tickled Pink",
+          "sku": "5060630047801",
           "color": "#f0b9c6",
           "inStock": true,
           "images": [
@@ -190,7 +191,7 @@
         {
           "name": "Sweet Pea",
           "color": "#9fdccb",
-          "inStock": true,
+          "inStock": false,
           "images": [
             "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/SweetPea_TUB_PDP_1.png",
             "https://cdn.shopify.com/s/files/1/0781/0514/9772/files/Lifestyle_0017s_0000_TUVH-Sweet-Pea.png",

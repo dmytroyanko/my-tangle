@@ -1,0 +1,47 @@
+# The server stack, in /opt/my-tangle on the VPS (see README, "Server"). The deploy workflow
+# (.github/workflows/deploy-staging.yml) builds the app image in GitHub Actions, loads it on the server and copies
+# this file and the Caddyfile there. Secrets come from .env next to this file (Compose reads it for the ${…}
+# values) and from staging.env; neither is in the repository.
+name: my-tangle
+
+services:
+  # The only service with published ports: Docker's ports bypass ufw, so Postgres and the app stay internal.
+  caddy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      STAGING_AUTH_USER: ${STAGING_AUTH_USER}
+      STAGING_AUTH_HASH: ${STAGING_AUTH_HASH}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # One server for both sites, a database each (my_tangle_staging, later my_tangle).
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app-staging:
+    image: my-tangle:staging
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    env_file: staging.env
+    volumes:
+      - media_staging:/app/media
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pgdata:
+  media_staging:

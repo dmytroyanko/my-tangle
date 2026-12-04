@@ -1,0 +1,51 @@
+# Builds the app image here (the VPS has too little memory for `next build`), loads it on the server over SSH
+# and restarts the staging app. Runs on every push to main (a merged pull request); by hand (Actions → Deploy
+# staging → Run workflow) for any other branch. Production gets this same image later, not a new build.
+# Secrets: STAGING_HOST (server IP), STAGING_SSH_KEY (private key of the server's `deploy` user),
+# STAGING_KNOWN_HOSTS (the server's host keys, `ssh-keyscan <ip>`).
+name: Deploy staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          tags: my-tangle:staging
+          outputs: type=docker,dest=/tmp/image.tar
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Load on the server and restart
+        env:
+          HOST: ${{ secrets.STAGING_HOST }}
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          gzip -c /tmp/image.tar | ssh "deploy@$HOST" 'gunzip | docker load'
+          # Written in place, not replaced: Caddy's bind mount of a single file keeps the old file otherwise.
+          for f in compose.yml Caddyfile; do ssh "deploy@$HOST" "cat > /opt/my-tangle/$f" < "deploy/$f"; done
+          ssh "deploy@$HOST" 'cd /opt/my-tangle && docker compose up -d --remove-orphans \
+            && docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile \
+            && docker image prune -f'

@@ -185,6 +185,22 @@ docker compose --profile app up --build   # app + Postgres, http://localhost:300
 
 Required variables: `PAYLOAD_SECRET`, `DATABASE_URL`. Without them the container exits with an error right at startup.
 
+## Server
+
+A VPS at thehost.ua (Ubuntu 24.04, Docker, ufw open on 22/80/443 only, SSH by key only). The stack is in
+`deploy/`, copied to `/opt/my-tangle` on the server: Caddy (HTTPS certificates, the only service with published
+ports), one Postgres with a database per site, and the app. Secrets live only on the server, in
+`/opt/my-tangle/.env` (Postgres password, staging password hash) and `staging.env` (the app's variables, see
+`.env.example`).
+
+- **Staging**, https://staging.my-tangle.com.ua: behind a password (HTTP basic auth), `X-Robots-Tag: noindex`
+  on every response and a `robots.txt` that disallows everything. Telegram and SMTP are not set, so test orders
+  notify no one.
+- **Deploy:** `.github/workflows/deploy-staging.yml` builds the image in GitHub Actions (the server's 2 GB of
+  memory is too little for `next build`), loads it on the server over SSH as the `deploy` user and restarts the
+  app; new migrations run on startup. It runs on every push to `main` and by hand for any branch. Production
+  will get the image staging has, not a new build.
+
 ## Product photos
 
 - If `S3_BUCKET` (+ `S3_ENDPOINT`, keys) is set, files are stored in Cloudflare R2 or another S3-compatible storage.

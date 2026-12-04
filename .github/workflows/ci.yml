@@ -1,0 +1,82 @@
+# Checks every pull request into main before it can be merged (a merge deploys to staging): lint, types, that
+# generated types and migrations match the schema, integration tests against an empty Postgres, and the
+# production build. End-to-end tests are not run here yet: they need a running site with catalog data.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: my_tangle_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PAYLOAD_SECRET: ci-only-not-a-secret
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/my_tangle_test
+    steps:
+      - uses: actions/checkout@v4
+
+      # pnpm version from the packageManager field in package.json
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Lint (eslint, steiger)
+        run: pnpm lint
+
+      - name: Types
+        run: pnpm exec tsc --noEmit
+
+      - name: Generated types are up to date
+        run: |
+          pnpm generate:types
+          git diff --exit-code src/payload/payload-types.ts \
+            || { echo '::error::payload-types.ts is out of date: run pnpm generate:types and commit it'; exit 1; }
+
+      # The tests below let Payload push the schema itself; the server only runs migrations. So on a database
+      # of their own: the migrations must build it from scratch, and leave no schema change unrecorded.
+      - name: Migrations
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/my_tangle_migrations
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -c 'CREATE DATABASE my_tangle_migrations'
+          pnpm payload migrate
+          pnpm payload migrate:create ci-check --skip-empty
+          if [ -n "$(git status --porcelain src/payload/migrations)" ]; then
+            echo '::error::The schema has changes without a migration: run pnpm payload migrate:create <name> and commit it'
+            git status --porcelain src/payload/migrations
+            exit 1
+          fi
+
+      - name: Integration tests
+        run: pnpm test:int
+
+      - name: Build
+        run: pnpm build

@@ -196,6 +196,10 @@ ports), one Postgres with a database per site, and the app. Secrets live only on
 - **Staging**, https://staging.my-tangle.com.ua: behind a password (HTTP basic auth), `X-Robots-Tag: noindex`
   on every response and a `robots.txt` that disallows everything. Telegram and SMTP are not set, so test orders
   notify no one.
+- **Checks:** `.github/workflows/ci.yml` runs on every pull request into `main`: lint (eslint, steiger), types,
+  that `payload-types.ts` and the migrations match the schema (the migrations build an empty database from
+  scratch, and a schema change without a migration fails), integration tests against an empty Postgres and the
+  production build. End-to-end tests are not in CI yet.
 - **Deploy:** `.github/workflows/deploy-staging.yml` builds the image in GitHub Actions (the server's 2 GB of
   memory is too little for `next build`), loads it on the server over SSH as the `deploy` user and restarts the
   app; new migrations run on startup. It runs on every push to `main` and by hand for any branch. Production

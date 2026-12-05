@@ -193,9 +193,10 @@ ports), one Postgres with a database per site, and the app. Secrets live only on
 `/opt/my-tangle/.env` (Postgres password, staging password hash) and `staging.env` (the app's variables, see
 `.env.example`).
 
-- **Staging**, https://staging.my-tangle.com.ua: behind a password (HTTP basic auth), `X-Robots-Tag: noindex`
-  on every response and a `robots.txt` that disallows everything. Telegram and SMTP are not set, so test orders
-  notify no one.
+- **Staging**, https://staging.my-tangle.com.ua: open to visitors, closed to search engines by
+  `X-Robots-Tag: noindex` on every response (`robots.txt` allows crawling, or crawlers would never see it). The
+  admin and the Payload API (except photos, `/api/media/file/`) are behind a password (HTTP basic auth). Telegram is set (the same
+  chats as the shop; the message title starts with `[staging.my-tangle.com.ua]`), SMTP is not.
 - **Checks:** `.github/workflows/ci.yml` runs on every pull request into `main`: lint (eslint, steiger), types,
   that `payload-types.ts` and the migrations match the schema (the migrations build an empty database from
   scratch, and a schema change without a migration fails), integration tests against an empty Postgres and the

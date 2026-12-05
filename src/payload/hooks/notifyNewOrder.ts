@@ -1,7 +1,7 @@
 import { after } from 'next/server'
 import type { CollectionAfterChangeHook, Payload } from 'payload'
 
-import { siteUrl } from '@/shared/config'
+import { productionUrl, siteUrl } from '@/shared/config'
 
 import type { Order } from '../payload-types'
 
@@ -48,11 +48,16 @@ async function notify(id: number, payload: Payload) {
 const money = (value: number | null | undefined) => `${(value ?? 0).toLocaleString('uk-UA')} грн`
 const adminUrl = (id: number) => new URL(`/admin/collections/orders/${id}`, siteUrl).href
 
+// Staging and local copies notify the same chats as the shop: their orders are titled with the site they
+// came from.
+const siteHost = new URL(siteUrl).host
+const sitePrefix = siteHost === new URL(productionUrl).host ? '' : `[${siteHost}] `
+
 // The order as text lines, the same for both channels (unescaped).
 function describe(order: Order) {
   const name = [order.lastName, order.firstName].filter(Boolean).join(' ')
   return {
-    title: `Нове замовлення №${order.id}`,
+    title: `${sitePrefix}Нове замовлення №${order.id}`,
     customer: [name, order.phone, order.email].filter(Boolean).join(', '),
     delivery: `Нова Пошта: ${order.delivery?.city ?? ''}, ${order.delivery?.warehouse ?? ''}`,
     items: (order.items ?? []).map(

@@ -1,21 +1,26 @@
 # Caddy gets and renews the HTTPS certificates by itself.
 
-# Staging: behind a password and closed to search engines (the header covers every response, robots.txt
-# stays reachable without the password so crawlers read the Disallow).
+# Staging: open to visitors (PageSpeed, load tests, showing it to people) but closed to search engines by the
+# X-Robots-Tag header on every response. robots.txt allows crawling on purpose: a crawler that may not fetch
+# a page never sees its noindex, and a linked URL can then be indexed without content. The admin and the
+# Payload API stay behind a password; product photos (/api/media/file/) are open, the pages show them.
 staging.my-tangle.com.ua {
 	encode zstd gzip
 	header X-Robots-Tag "noindex, nofollow"
 
 	handle /robots.txt {
 		respond "User-agent: *
-Disallow: /
+Disallow:
 "
 	}
 
-	handle {
-		basic_auth {
-			{$STAGING_AUTH_USER} {$STAGING_AUTH_HASH}
-		}
-		reverse_proxy app-staging:3000
+	@private {
+		path /admin /admin/* /api /api/*
+		not path /api/media/file/*
 	}
+	basic_auth @private {
+		{$STAGING_AUTH_USER} {$STAGING_AUTH_HASH}
+	}
+
+	reverse_proxy app-staging:3000
 }

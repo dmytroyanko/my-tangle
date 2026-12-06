@@ -205,6 +205,11 @@ ports), one Postgres with a database per site, and the app. Secrets live only on
   memory is too little for `next build`), loads it on the server over SSH as the `deploy` user and restarts the
   app; new migrations run on startup. It runs on every push to `main` and by hand for any branch. Production
   will get the image staging has, not a new build.
+- **Page cache:** site pages are rendered on the first visit and then served from memory (`x-nextjs-cache:
+  HIT`); nothing is prerendered at build time, as the build has no database. Saving anything the site shows in
+  the admin marks every page stale (`src/payload/hooks/revalidateSite.ts`), and each is rendered again on its next
+  visit. Changes made by seed scripts reach the site within an hour, or at once after a restart. The cache is
+  capped at 256 MB in memory (`next.config.ts`) and starts empty after every deploy.
 
 ## Product photos
 

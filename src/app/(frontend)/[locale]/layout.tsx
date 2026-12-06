@@ -26,13 +26,12 @@ type Props = {
   params: Promise<{ locale: string }>
 }
 
-// The layout reads Payload (catalog menu, analytics tags, bundle discount), so every page renders per
-// request, also the ones without data of their own (contacts, checkout, 404): the build has no database,
-// and a page built without it would keep an empty menu and no tags.
-export const dynamic = 'force-dynamic'
+// Pages render on the first visit and are cached; the build has no database, so none are prerendered ([]).
+// Admin saves clear the cache (hooks/revalidateSite.ts); the hour covers changes made outside the admin.
+export const revalidate = 3600
 
 export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }))
+  return []
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

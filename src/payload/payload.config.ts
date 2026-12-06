@@ -20,6 +20,7 @@ import { PaymentMethods } from './collections/PaymentMethods'
 import { TrackingTags } from './collections/TrackingTags'
 import { HomePage } from './globals/HomePage'
 import { ShopSettings } from './globals/ShopSettings'
+import { globalRevalidatesSite, revalidatesSite } from './hooks/revalidateSite'
 import { requireEnv } from '@/shared/lib/env'
 import { migrations } from './migrations'
 
@@ -41,8 +42,18 @@ export default buildConfig({
       baseDir: path.resolve(dirname, '..'),
     },
   },
-  collections: [Products, Categories, Orders, PaymentMethods, Pages, Media, Users, TrackingTags],
-  globals: [ShopSettings, HomePage],
+  // Collections the site shows clear its page cache on save; orders and users are not shown.
+  collections: [
+    revalidatesSite(Products),
+    revalidatesSite(Categories),
+    Orders,
+    revalidatesSite(PaymentMethods),
+    revalidatesSite(Pages),
+    revalidatesSite(Media),
+    Users,
+    revalidatesSite(TrackingTags),
+  ],
+  globals: [globalRevalidatesSite(ShopSettings), globalRevalidatesSite(HomePage)],
   editor: lexicalEditor(),
   // Content languages. Keep in sync with src/shared/i18n/routing.ts.
   localization: {

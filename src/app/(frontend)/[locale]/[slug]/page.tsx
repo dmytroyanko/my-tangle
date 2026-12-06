@@ -24,8 +24,10 @@ type Props = { params: Promise<{ locale: string; slug: string }> }
 // Every page of the catalog and every article lives at the site root (/<slug>): a category or subcategory,
 // else a product (one colour), else an information page from Payload, else 404.
 
-// Products come from Payload, so the page renders per request (see the home page).
-export const dynamic = 'force-dynamic'
+// Rendered on the first visit and cached (see the layout).
+export function generateStaticParams() {
+  return []
+}
 
 const localePaths = (slugs: Partial<Record<Locale, string>>) =>
   Object.fromEntries(Object.entries(slugs).map(([l, s]) => [l, `/${s}`])) as Partial<

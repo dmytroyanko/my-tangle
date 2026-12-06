@@ -44,6 +44,7 @@ Rules (enforced by `steiger` in `pnpm lint`):
 
 - Components are Server Components by default. Add `'use client'` only to the smallest component that needs state, effects or browser APIs.
 - Read Payload data on the server with the Local API (`getPayload({ config })` from `@payload-config`), inside an entity's `api` segment. Do not call the REST API from the site.
+- Site pages are cached (rendered on the first visit, see `src/app/(frontend)/[locale]/layout.tsx`). They must not read the request: no `headers()`, `cookies()`, `searchParams` or `useSearchParams()` (a cached page would fail at runtime or lose the content from its HTML); per-visitor state lives in the browser, a query parameter is read on the client after load (`SeriesFilter`).
 - Pass `locale` to every Payload query. Payload `where` queries match only values stored in that locale, not fallback values: when looking up by slug in `ru`, fall back to the `uk` slug.
 
 ## Languages
@@ -149,6 +150,7 @@ The main goal of the move: move the site from Webflow to Next.js + Payload with 
 ## Payload
 
 - See the Payload skill in `.claude/skills/payload/` for API reference.
+- A collection or global whose data the site shows is wrapped in `revalidatesSite()` / `globalRevalidatesSite()` in `payload.config.ts`, so saving it in the admin clears the page cache.
 - After changing collections: `pnpm generate:types`; `pnpm generate:importmap` if admin components were added.
 - Dev uses schema push. Schema changes for production are migrations: `pnpm payload migrate:create <name>`, committed in `src/payload/migrations/`. Production applies them on startup.
 - Required env vars are read with `requireEnv()` from `@/shared/lib/env`.

@@ -10,10 +10,6 @@ import { CategoryShowcases } from '@/widgets/category-showcase'
 import { HomeFaq } from '@/widgets/home-faq'
 import { HomeHero } from '@/widgets/home-hero'
 
-// Products come from Payload, so the page renders per request: the build has no database, and admin edits
-// show up at once. Caching with on-demand revalidation comes later.
-export const dynamic = 'force-dynamic'
-
 // Canonical and hreflang are set per page, so pages without them (e.g. 404) do not point at the home page.
 // The title keeps the old site's brand queries ("Tangle Teezer", "тангл тизер"): the home page gets almost
 // all search clicks (docs/seo/search-console.md).

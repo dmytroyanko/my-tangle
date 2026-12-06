@@ -1,8 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useSearchParams } from 'next/navigation'
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState, useSyncExternalStore, type ReactNode } from 'react'
 
 import { cn } from '@/shared/lib/utils'
 
@@ -17,6 +16,9 @@ type Props = {
 
 const PARAM = 'series'
 
+// useSyncExternalStore needs a subscribe function; the query string has no change event to subscribe to.
+const subscribeNever = () => () => {}
+
 // Multi-select filter by series. Every item stays in the HTML (for search engines); unselected ones are
 // hidden with CSS. The selection is kept in the URL (?series=matte,chrome) without a navigation, so the
 // link can be shared.
@@ -27,15 +29,21 @@ export function SeriesFilter({ options: allOptions, children, className }: Props
   )
   const t = useTranslations('SeriesFilter')
   const scope = useId()
-  // Selection from a shared link. The page renders per request, so the server output is already filtered.
-  const searchParams = useSearchParams()
-  const [selected, setSelected] = useState<string[]>(() => {
-    const values = searchParams.get(PARAM)?.split(',') ?? []
-    return values.filter((value) => options.some((option) => option.value === value))
-  })
+  // The selection from a shared link, read after hydration: the cached page renders every series, and
+  // useSearchParams would drop the list from its HTML.
+  const search = useSyncExternalStore(
+    subscribeNever,
+    () => window.location.search,
+    () => '',
+  )
+  const fromLink = (new URLSearchParams(search).get(PARAM)?.split(',') ?? []).filter((value) =>
+    options.some((option) => option.value === value),
+  )
+  const [chosen, setChosen] = useState<string[] | null>(null)
+  const selected = chosen ?? fromLink
 
   const update = (next: string[]) => {
-    setSelected(next)
+    setChosen(next)
     const url = new URL(window.location.href)
     if (next.length) url.searchParams.set(PARAM, next.join(','))
     else url.searchParams.delete(PARAM)

@@ -31,6 +31,9 @@ const legacyRedirects: Record<string, string> = {
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Page cache in memory only, LRU: the whole site is ~200 MB, and bots' junk 404s cannot fill the disk.
+  cacheMaxMemorySize: 256 * 1024 * 1024,
+  experimental: { isrFlushToDisk: false },
   async redirects() {
     return Object.entries(legacyRedirects).map(([source, destination]) => ({
       source,

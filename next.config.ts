@@ -31,6 +31,8 @@ const legacyRedirects: Record<string, string> = {
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Caddy compresses (zstd/gzip on both cores, deploy/Caddyfile); Node's gzip would block the render thread.
+  compress: false,
   // Page cache in memory only, LRU: the whole site is ~200 MB, and bots' junk 404s cannot fill the disk.
   cacheMaxMemorySize: 256 * 1024 * 1024,
   experimental: { isrFlushToDisk: false },

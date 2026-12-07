@@ -3,7 +3,13 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { cartTotals, getBundleDiscount, getCartLines, type CartLine } from '@/entities/cart'
+import {
+  cartTotals,
+  getBundleDiscount,
+  getCartLines,
+  MAX_QUANTITY,
+  type CartLine,
+} from '@/entities/cart'
 import { getPaymentMethods } from '@/entities/payment-method'
 import { routing, type Locale } from '@/shared/i18n'
 
@@ -16,10 +22,8 @@ import {
   type CheckoutForm,
 } from '../model/form'
 
-const MAX_QUANTITY = 20
-
 export type PlaceOrderResult =
-  | { ok: true; orderId: number }
+  | { ok: true; orderId: number; total: number }
   // The form has mistakes: messages per field.
   | { ok: false; reason: 'invalid'; errors: Partial<Record<CheckoutField, CheckoutError>> }
   // Something in the cart is gone, out of stock or repriced: the cart is shown again to confirm.
@@ -119,7 +123,7 @@ export async function placeOrder(input: {
         comment: form.comment || undefined,
       },
     })
-    return { ok: true, orderId: order.id }
+    return { ok: true, orderId: order.id, total: totals.total }
   } catch (error) {
     console.error('placeOrder:', error)
     return { ok: false, reason: 'failed' }

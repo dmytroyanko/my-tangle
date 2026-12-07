@@ -19,6 +19,7 @@ import * as migration_20261125_232342_home_page_faq from './20261125_232342_home
 import * as migration_20261126_151135_catalog_hierarchy from './20261126_151135_catalog_hierarchy';
 import * as migration_20261127_144535_payments_tracking_tags from './20261127_144535_payments_tracking_tags';
 import * as migration_20261127_211330_page_is_article from './20261127_211330_page_is_article';
+import * as migration_20261207_160020_merchant_feed from './20261207_160020_merchant_feed';
 
 export const migrations = [
   {
@@ -119,11 +120,16 @@ export const migrations = [
   {
     up: migration_20261127_144535_payments_tracking_tags.up,
     down: migration_20261127_144535_payments_tracking_tags.down,
-    name: '20261127_144535_payments_tracking_tags'
+    name: '20261127_144535_payments_tracking_tags',
   },
   {
     up: migration_20261127_211330_page_is_article.up,
     down: migration_20261127_211330_page_is_article.down,
-    name: '20261127_211330_page_is_article'
+    name: '20261127_211330_page_is_article',
+  },
+  {
+    up: migration_20261207_160020_merchant_feed.up,
+    down: migration_20261207_160020_merchant_feed.down,
+    name: '20261207_160020_merchant_feed'
   },
 ];

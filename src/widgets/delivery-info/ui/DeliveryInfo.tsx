@@ -14,7 +14,7 @@ const strong = (chunks: ReactNode) => (
 // for search engines and opens without JavaScript. The payment methods are the ones switched on in the admin.
 export async function DeliveryInfo({ className }: { className?: string }) {
   const t = await getTranslations('DeliveryInfo')
-  const payments = await getPaymentMethods((await getLocale()) as Locale).catch(() => [])
+  const payments = await getPaymentMethods((await getLocale()) as Locale)
 
   return (
     <details className={cn('group rounded-xl border border-border', className)}>

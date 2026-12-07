@@ -2,12 +2,15 @@
 
 import { useSyncExternalStore } from 'react'
 
+import { trackEvent } from '@/shared/lib/analytics'
+
+import { cartItem } from './analytics'
+import { MAX_QUANTITY } from './limits'
 import type { CartLine } from './types'
 
 // The cart lives in this browser (localStorage), so it survives reloads and new visits, and other tabs
 // follow changes. Prices in it are only for display: the order takes them from the server.
 const STORAGE_KEY = 'my-tangle-cart'
-export const MAX_QUANTITY = 20
 
 // `ready`: the saved cart has been read (false on the server and before hydration).
 type CartState = { lines: CartLine[]; open: boolean; ready: boolean }
@@ -111,27 +114,40 @@ function subscribe(listener: () => void) {
   }
 }
 
+// Every change of a quantity is reported here, wherever it comes from (a card, the product page, the cart).
+function trackChange(line: CartLine, from: number, to: number) {
+  if (to === from) return
+  trackEvent(to > from ? 'add_to_cart' : 'remove_from_cart', {
+    items: [cartItem(line, Math.abs(to - from))],
+  })
+}
+
 export const cartActions = {
   // Adds a colour (or one more of it) and opens the cart.
   add(line: Omit<CartLine, 'quantity'>, quantity = 1) {
     const existing = state.lines.find((item) => item.productId === line.productId)
     // An existing line keeps its view: the server-confirmed one (price, brand) is newer than the card's.
+    const next = existing
+      ? { ...existing, quantity: clamp(existing.quantity + quantity) }
+      : { ...line, quantity: clamp(quantity) }
     const lines = existing
-      ? state.lines.map((item) =>
-          item === existing ? { ...item, quantity: clamp(item.quantity + quantity) } : item,
-        )
-      : [...state.lines, { ...line, quantity: clamp(quantity) }]
+      ? state.lines.map((item) => (item === existing ? next : item))
+      : [...state.lines, next]
     set({ lines, open: true })
+    trackChange(next, existing?.quantity ?? 0, next.quantity)
   },
   setQuantity(productId: number, quantity: number) {
-    set({
-      lines: state.lines.map((item) =>
-        item.productId === productId ? { ...item, quantity: clamp(quantity) } : item,
-      ),
-    })
+    const line = state.lines.find((item) => item.productId === productId)
+    if (!line) return
+    const next = { ...line, quantity: clamp(quantity) }
+    set({ lines: state.lines.map((item) => (item === line ? next : item)) })
+    trackChange(next, line.quantity, next.quantity)
   },
   remove(productId: number) {
-    set({ lines: state.lines.filter((item) => item.productId !== productId) })
+    const line = state.lines.find((item) => item.productId === productId)
+    if (!line) return
+    set({ lines: state.lines.filter((item) => item !== line) })
+    trackChange(line, line.quantity, 0)
   },
   // Current data from the server; lines it no longer knows (deleted products) are dropped.
   refresh(views: Map<number, CartLine['view']>) {

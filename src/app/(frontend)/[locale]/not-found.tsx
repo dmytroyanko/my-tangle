@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NotFound() {
   const t = await getTranslations('NotFound')
-  const catalog = await getCatalogMenu((await getLocale()) as Locale).catch(() => [])
+  const catalog = await getCatalogMenu((await getLocale()) as Locale)
 
   return (
     <div className="container py-12 md:py-20">

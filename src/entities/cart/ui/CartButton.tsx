@@ -3,8 +3,10 @@
 import { ShoppingBagIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
+import { trackEvent } from '@/shared/lib/analytics'
 import { Button } from '@/shared/ui/button'
 
+import { cartItems } from '../model/analytics'
 import { cartActions, useCart } from '../model/store'
 import { cartItemCount } from '../model/totals'
 
@@ -19,7 +21,10 @@ export function CartButton({ className }: { className?: string }) {
       type="button"
       variant="ghost"
       size="icon-lg"
-      onClick={() => cartActions.setOpen(true)}
+      onClick={() => {
+        cartActions.setOpen(true)
+        trackEvent('view_cart', { items: cartItems(lines.filter((line) => line.view.inStock)) })
+      }}
       aria-label={count ? t('openWithCount', { count }) : t('open')}
       className={className}
     >

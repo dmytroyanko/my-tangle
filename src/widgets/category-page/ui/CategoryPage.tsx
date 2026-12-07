@@ -7,21 +7,24 @@ import {
   CategoryFaq,
   type CategoryData,
 } from '@/entities/category'
-import type { ProductCardData } from '@/entities/product'
+import { productListItems, type ProductCardData } from '@/entities/product'
 import { brands, siteUrl, withBrand } from '@/shared/config'
 import { absoluteUrl, type Locale } from '@/shared/i18n'
+import type { ItemList } from '@/shared/lib/analytics'
 import { productGroupJsonLd } from '@/shared/lib/structured-data'
 import { Breadcrumbs } from '@/shared/ui/breadcrumbs'
 import { JsonLd } from '@/shared/ui/json-ld'
 import { PageHeader } from '@/shared/ui/page-header'
 import { RichText, richTextClassName } from '@/shared/ui/rich-text'
+import { TrackInView } from '@/shared/ui/track-event'
 
 type Props = {
   category: CategoryData
   // The category's series with their colours (see getProductsByCategory), for structured data.
   products: ProductCardData[]
-  // The product list as the route composes it (series filter, view switch).
+  // The product list as the route composes it (series filter, view switch), and its analytics list.
   list: ReactNode
+  itemList: ItemList
   // This category's path in the current locale, e.g. /tangle-teezer-the-ultimate-detangler.
   path: string
   locale: Locale
@@ -37,6 +40,7 @@ export async function CategoryPage({
   category,
   products,
   list,
+  itemList,
   path,
   locale,
   delivery,
@@ -88,7 +92,15 @@ export async function CategoryPage({
         {/* Outline heading for the cards (h3), visible to screen readers and search engines. */}
         <h2 className="sr-only">{t(parent ? 'colors' : 'products', { title: category.title })}</h2>
 
-        {list}
+        <TrackInView
+          name="view_item_list"
+          params={{
+            items: productListItems(products, category.productView, itemList),
+            ...itemList,
+          }}
+        >
+          {list}
+        </TrackInView>
 
         <CategoryBenefits
           benefits={category.benefits}

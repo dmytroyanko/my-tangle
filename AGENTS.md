@@ -50,6 +50,7 @@ Rules (enforced by `steiger` in `pnpm lint`):
 ## Languages
 
 - Ukrainian (`uk`) is the main language and has no URL prefix. Russian (`ru`) lives under `/ru`. The locale comes only from the URL.
+- Ukrainian is `uk` wherever a language code is required (ISO 639-1): locale codes in code and Payload, `<html lang>`, `hreflang`, feed and API language fields. Everywhere else people read it (UI labels, admin texts, docs, reports, commit messages) it is "UA", the way Ukraine labels it (owner's choice, 2026-12-07); the language switcher shows "UA / RU". Never `ua` as a language code: search engines would not recognize it.
 - The list of locales lives in two places that must match: `src/shared/i18n/routing.ts` and `localization` in `src/payload/payload.config.ts`.
 - UI strings go in `messages/uk.json` and `messages/ru.json`, with the same keys in both. Do not hardcode user-facing text in components.
 - Internal links use `Link` from `@/shared/i18n`, not `next/link`. The admin (`/admin`) is the exception.
@@ -69,7 +70,9 @@ Rules (enforced by `steiger` in `pnpm lint`):
 - Rich text as plain text: `toPlainText()` from `@/shared/lib/plain-text`.
 - Cart sums and line prices: `CartTotals` and `LinePrice` from the cart entity. Checkout inputs: `FormField`, `inputClassName`, `inputA11y` in `features/checkout/ui/FormField.tsx`.
 - Payment methods: the `payment-methods` collection (name, explanation, on/off, order), read with `getPaymentMethods` (`entities/payment-method`) by the checkout and `DeliveryInfo`; orders store the method and its Ukrainian name. Never list methods in code or messages.
-- Analytics tags: the `tracking-tags` collection (admin group "Маркетинг"), rendered by `entities/tracking-tag` in the frontend layout, production only. Tags are a type and a validated id, never pasted code.
+- Analytics tags: the `tracking-tags` collection (admin group "Маркетинг"), rendered by `entities/tracking-tag` in the frontend layout, only on the live shop (`isProductionSite`: not staging, not `next dev`). Tags are a type and a validated id, never pasted code.
+- Ecommerce events (GA4 funnel, Meta Pixel): `trackEvent` from `@/shared/lib/analytics`; a server component sends one with `TrackEvent`, a product list with `TrackInView` (`view_item_list` once the list is on screen), both from `@/shared/ui/track-event`. Items come from `productItem` / `productListItems` (product entity) and `cartItems` (cart entity); `item_id` is the product (colour) id, the id the Merchant Center feed uses. Every product list passes its `ItemList` (`item_list_id`, `item_list_name`) to `ProductGrid`: cards send `select_item`, and the list is kept for the session, so the product's later events credit it. Cart changes are reported by the cart store itself (`add_to_cart`, `remove_from_cart`), wherever they happen.
+- Google Merchant Center feeds (`/feeds/google-merchant.xml`, `/feeds/google-merchant-ru.xml`, `src/app/feeds/[file]/route.ts`) are built from the catalog on every fetch by `getMerchantFeed` (product entity); admin: Маркетинг → Фід Google Merchant (on/off, shipping price), a category's "Категорія Google" (subcategories inherit it), a product's "Google Merchant" group (leave out, custom labels 0–4). They answer with `X-Robots-Tag: noindex`, not a robots.txt rule, so Merchant Center can still fetch them; they are not in the sitemap. A new Google category is a new option in `Categories.ts`, with its id from Google's product taxonomy.
 - Payload fields used by several collections (FAQ question and answer, the SEO `meta` group) live in `src/payload/fields/`.
 - Seed scripts use `byLocale()`, `readSeedFiles()` and `seedPath()` from `src/payload/seed/lib.ts` instead of writing each language and the file loop by hand.
 

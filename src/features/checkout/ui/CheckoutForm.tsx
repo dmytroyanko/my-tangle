@@ -3,10 +3,11 @@
 import { CheckCircle2Icon } from 'lucide-react'
 import Image from 'next/image'
 import { useLocale, useTranslations } from 'next-intl'
-import { useCallback, useId, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import {
   cartActions,
+  cartItems,
   cartTotals,
   CartTotals,
   LinePrice,
@@ -16,6 +17,7 @@ import {
 } from '@/entities/cart/index.client'
 import type { PaymentMethodData } from '@/entities/payment-method'
 import { Link } from '@/shared/i18n'
+import { trackEvent } from '@/shared/lib/analytics'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 
@@ -82,6 +84,14 @@ export function CheckoutForm({ bundlePercent, legalLinks, payments }: Props) {
 
   const inStock = lines.filter((line) => line.view.inStock)
   const totals = cartTotals(lines, bundlePercent)
+
+  // begin_checkout once per visit of the page, when the saved cart has been read.
+  const checkoutTracked = useRef(false)
+  useEffect(() => {
+    if (checkoutTracked.current || !ready || !inStock.length) return
+    checkoutTracked.current = true
+    trackEvent('begin_checkout', { items: cartItems(inStock), value: totals.total })
+  }, [ready, inStock, totals.total])
 
   const update = (patch: Partial<Form>) => {
     setForm((current) => ({ ...current, ...patch }))
@@ -174,6 +184,11 @@ export function CheckoutForm({ bundlePercent, legalLinks, payments }: Props) {
         website,
       })
       if (result.ok) {
+        trackEvent('purchase', {
+          items: cartItems(inStock),
+          transaction_id: String(result.orderId),
+          value: result.total,
+        })
         cartActions.clear()
         setPlaced({
           id: result.orderId,

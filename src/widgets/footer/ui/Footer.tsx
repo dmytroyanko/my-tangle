@@ -19,14 +19,14 @@ export async function Footer() {
   const locale = (await getLocale()) as Locale
   // Information pages come from Payload (marked for the footer in the admin); contacts is a page in code.
   const infoLinks = [
-    ...(await getFooterPages(locale).catch(() => [])).map((page) => ({
+    ...(await getFooterPages(locale)).map((page) => ({
       key: `page-${page.id}`,
       href: page.href,
       title: page.title,
     })),
     { key: 'contacts', href: routes.contacts[locale], title: t('contacts') },
   ]
-  const catalog = await getCatalogMenu(locale).catch(() => [])
+  const catalog = await getCatalogMenu(locale)
 
   return (
     <footer className="bg-dark text-dark-foreground">

@@ -194,6 +194,25 @@ export const Categories: CollectionConfig = {
       },
     },
     {
+      name: 'googleProductCategory',
+      label: 'Категорія Google',
+      type: 'select',
+      // Ids from Google's product taxonomy (taxonomy-with-ids.en-US.txt).
+      options: [
+        { label: 'Гребінці й щітки для волосся', value: '487' },
+        { label: 'Догляд за волоссям (загальна)', value: '486' },
+        { label: 'Набори для догляду за волоссям', value: '8452' },
+        { label: 'Резинки для волосся', value: '1483' },
+        { label: 'Заколки й шпильки', value: '502988' },
+        { label: 'Аксесуари для волосся (загальна)', value: '171' },
+        { label: 'Щітки для тварин', value: '6385' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description: 'Для фіду Google Merchant. Порожньо – як у батьківської категорії.',
+      },
+    },
+    {
       name: 'productView',
       label: 'Вигляд списку товарів',
       type: 'select',

@@ -66,7 +66,13 @@ export default async function RootLayout({ children, params }: Props) {
   const trackingTags = isProductionSite ? await getTrackingTags() : []
 
   return (
-    <html lang={locale} className={openSans.variable} data-scroll-behavior="smooth">
+    // Extensions such as Google Tag Assistant add attributes to <html> before React loads; this tag only.
+    <html
+      lang={locale}
+      className={openSans.variable}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <body className="flex min-h-svh flex-col">
         <TrackingNoscript tags={trackingTags} />
         <NextIntlClientProvider>

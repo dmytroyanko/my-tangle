@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { CategoryFaq } from '@/entities/category'
 import {
   ProductGrid,
+  productItem,
   ProductSpecs,
   ProductView,
   type ProductCardData,
@@ -16,6 +17,7 @@ import { productJsonLd } from '@/shared/lib/structured-data'
 import { Breadcrumbs } from '@/shared/ui/breadcrumbs'
 import { JsonLd } from '@/shared/ui/json-ld'
 import { RichText, richTextClassName } from '@/shared/ui/rich-text'
+import { TrackEvent } from '@/shared/ui/track-event'
 
 type Props = {
   product: ProductDetailsData
@@ -45,6 +47,7 @@ export async function ProductPage({ product, others, path, locale, delivery, bun
 
   return (
     <>
+      <TrackEvent name="view_item" params={{ items: [productItem(series, variant)] }} />
       <JsonLd
         data={productJsonLd({
           name: withBrand(category.brand, product.name),

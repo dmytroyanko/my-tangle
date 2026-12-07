@@ -19,7 +19,7 @@ import {
 const MAX_QUANTITY = 20
 
 export type PlaceOrderResult =
-  | { ok: true; orderId: number }
+  | { ok: true; orderId: number; total: number }
   // The form has mistakes: messages per field.
   | { ok: false; reason: 'invalid'; errors: Partial<Record<CheckoutField, CheckoutError>> }
   // Something in the cart is gone, out of stock or repriced: the cart is shown again to confirm.
@@ -119,7 +119,7 @@ export async function placeOrder(input: {
         comment: form.comment || undefined,
       },
     })
-    return { ok: true, orderId: order.id }
+    return { ok: true, orderId: order.id, total: totals.total }
   } catch (error) {
     console.error('placeOrder:', error)
     return { ok: false, reason: 'failed' }

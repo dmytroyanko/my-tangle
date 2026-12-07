@@ -1,4 +1,5 @@
 import type { Category, Product } from '@/payload/payload-types'
+import { brands, type BrandKey } from '@/shared/config'
 import { toImage, type ImageData } from '@/shared/lib/media'
 
 import { productPrice } from '../model/productPrice'
@@ -27,7 +28,7 @@ export function toVariant(product: Product): ProductVariant | null {
 // The products of one category (in their admin order) as one series card. The series' tags come from the
 // category, unless the first product has its own.
 export function toSeries(
-  category: Pick<Category, 'id' | 'slug' | 'seriesName' | 'productInfo'>,
+  category: Pick<Category, 'id' | 'slug' | 'seriesName' | 'productInfo' | 'brand'>,
   products: Product[],
 ): ProductCardData | null {
   const variants = products.map(toVariant).filter((variant) => variant !== null)
@@ -37,6 +38,7 @@ export function toSeries(
     id: category.id,
     slug: category.slug,
     title: first.title,
+    brand: brands[(category.brand ?? 'tangle-teezer') as BrandKey],
     series: category.seriesName ?? null,
     tags: first.tags?.length ? first.tags : (category.productInfo?.tags ?? []),
     variants,

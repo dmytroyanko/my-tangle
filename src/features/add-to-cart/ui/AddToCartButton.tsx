@@ -24,6 +24,7 @@ export function AddToCartButton({ size = 'card' }: { size?: 'card' | 'page' }) {
         fullPrice: variant.fullPrice,
         href: `/${variant.slug}`,
         inStock: variant.inStock,
+        brand: product.brand,
       },
     })
 

@@ -13,7 +13,12 @@ import { toSeries } from './toCardData'
 export const getProductsByCategory = cache(
   async (categoryId: number, locale: Locale): Promise<ProductCardData[]> => {
     const payload = await getPayload({ config })
-    const select = { slug: true, seriesName: true, productInfo: { tags: true } } as const
+    const select = {
+      slug: true,
+      seriesName: true,
+      brand: true,
+      productInfo: { tags: true },
+    } as const
     const [{ docs: children }, self] = await Promise.all([
       payload.find({
         collection: 'categories',

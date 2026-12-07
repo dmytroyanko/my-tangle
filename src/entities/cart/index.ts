@@ -1,5 +1,6 @@
 export { getBundleDiscount } from './api/getBundleDiscount'
 export { getCartLines } from './api/getCartLines'
+export { cartItems } from './model/analytics'
 export { cartActions, MAX_QUANTITY, useCart } from './model/store'
 export { cartItemCount, cartTotals } from './model/totals'
 export type { CartLine, CartLineData, CartLineView } from './model/types'

@@ -12,7 +12,7 @@ export type CartLineView = {
   // Product page path without the locale.
   href: string
   inStock: boolean
-  // Brand name, for the bundle discount; known once the server has confirmed the line.
+  // Brand name, for the bundle discount and analytics; older saved lines get it from the server.
   brand?: string
 }
 

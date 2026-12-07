@@ -1,6 +1,7 @@
 export { getProductBySlug, type ProductDetailsData } from './api/getProductBySlug'
 export { getProductPaths } from './api/getProductPaths'
 export { getProductsByCategory } from './api/getProductsByCategory'
+export { productItem, productListItems } from './model/analytics'
 export { seriesKey } from './model/seriesKey'
 export type { ProductSpec, SpecKey } from './model/specKeys'
 export type { ProductCardData, ProductVariant } from './model/types'

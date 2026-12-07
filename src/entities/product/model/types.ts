@@ -27,6 +27,8 @@ export type ProductCardData = {
   slug: string
   // The product name without a colour.
   title: string
+  // Brand name ("Tangle Teezer"), from the category.
+  brand: string
   // Short series name for the badge and the series filter ("Large"); null in a category with one series.
   series: string | null
   tags: string[]

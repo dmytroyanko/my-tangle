@@ -7,7 +7,7 @@ import {
   CategoryFaq,
   type CategoryData,
 } from '@/entities/category'
-import type { ProductCardData } from '@/entities/product'
+import { productListItems, type ProductCardData } from '@/entities/product'
 import { brands, siteUrl, withBrand } from '@/shared/config'
 import { absoluteUrl, type Locale } from '@/shared/i18n'
 import { productGroupJsonLd } from '@/shared/lib/structured-data'
@@ -15,6 +15,7 @@ import { Breadcrumbs } from '@/shared/ui/breadcrumbs'
 import { JsonLd } from '@/shared/ui/json-ld'
 import { PageHeader } from '@/shared/ui/page-header'
 import { RichText, richTextClassName } from '@/shared/ui/rich-text'
+import { TrackEvent } from '@/shared/ui/track-event'
 
 type Props = {
   category: CategoryData
@@ -53,6 +54,14 @@ export async function CategoryPage({
 
   return (
     <>
+      <TrackEvent
+        name="view_item_list"
+        params={{
+          items: productListItems(products, category.productView),
+          item_list_id: `category-${category.id}`,
+          item_list_name: category.title,
+        }}
+      />
       {series && (
         <JsonLd
           data={productGroupJsonLd({

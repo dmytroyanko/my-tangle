@@ -94,11 +94,11 @@ export default buildConfig({
     prodMigrations: migrations,
   }),
   sharp,
-  // Emails (new-order notifications, password resets) go through SMTP when SMTP_HOST is set; without it
-  // Payload prints them to the console.
+  // Emails (new orders to the shop and the customer, password resets) go through SMTP when SMTP_HOST is set;
+  // without it Payload prints them to the console.
   email: process.env.SMTP_HOST
     ? nodemailerAdapter({
-        defaultFromAddress: process.env.EMAIL_FROM || 'orders@my-tangle.com.ua',
+        defaultFromAddress: process.env.EMAIL_FROM || 'info@my-tangle.com.ua',
         defaultFromName: 'My-Tangle',
         transportOptions: {
           host: process.env.SMTP_HOST,

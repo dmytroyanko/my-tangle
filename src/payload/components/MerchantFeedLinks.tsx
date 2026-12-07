@@ -2,8 +2,8 @@ import { siteUrl } from '@/shared/config'
 
 // The feed addresses to give Merchant Center, each opening in a new tab to check what Google gets.
 const feeds = [
-  { label: 'Українською', path: '/feeds/google-merchant.xml' },
-  { label: 'Російською', path: '/feeds/google-merchant-ru.xml' },
+  { label: 'UA', path: '/feeds/google-merchant.xml' },
+  { label: 'RU', path: '/feeds/google-merchant-ru.xml' },
 ]
 
 export function MerchantFeedLinks() {

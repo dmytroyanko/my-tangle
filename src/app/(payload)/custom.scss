@@ -1,0 +1,5 @@
+// The content language switcher shows the locale labels ("UA", "RU"), not the ISO codes Payload adds after
+// them ("(uk)").
+.localizer__locale-code {
+  display: none;
+}

@@ -63,8 +63,8 @@ export const Orders: CollectionConfig = {
       label: 'Мова сайту',
       type: 'select',
       options: [
-        { label: 'Українська', value: 'uk' },
-        { label: 'Російська', value: 'ru' },
+        { label: 'UA', value: 'uk' },
+        { label: 'RU', value: 'ru' },
       ],
       admin: { position: 'sidebar', readOnly: true },
     },

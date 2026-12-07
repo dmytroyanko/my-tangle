@@ -3,7 +3,6 @@ import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { en } from '@payloadcms/translations/languages/en'
-import { ru } from '@payloadcms/translations/languages/ru'
 import { uk } from '@payloadcms/translations/languages/uk'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -27,6 +26,15 @@ import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+// An admin language under the label people see in the language picker.
+const named = <L extends typeof uk>(language: L, name: string): L => ({
+  ...language,
+  translations: {
+    ...language.translations,
+    general: { ...language.translations.general, thisLanguage: name },
+  },
+})
 
 export default buildConfig({
   admin: {
@@ -58,17 +66,19 @@ export default buildConfig({
   editor: lexicalEditor(),
   // Content languages. Keep in sync with src/shared/i18n/routing.ts.
   localization: {
+    // Labels as people read them ("UA"); the code stays the ISO 639-1 one (`uk`).
     locales: [
-      { label: 'Українська', code: 'uk' },
-      { label: 'Русский', code: 'ru' },
+      { label: 'UA', code: 'uk' },
+      { label: 'RU', code: 'ru' },
     ],
     defaultLocale: 'uk',
     // Untranslated fields show the Ukrainian text instead of being empty.
     fallback: true,
   },
-  // Admin panel interface languages.
+  // Admin panel interface languages (the site's languages are `localization` above), named "UA" and "EN"
+  // in the account's language picker.
   i18n: {
-    supportedLanguages: { uk, ru, en },
+    supportedLanguages: { uk: named(uk, 'UA'), en: named(en, 'EN') },
     fallbackLanguage: 'uk',
   },
   secret: requireEnv('PAYLOAD_SECRET'),

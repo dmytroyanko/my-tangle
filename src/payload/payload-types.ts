@@ -106,10 +106,12 @@ export interface Config {
   globals: {
     'shop-settings': ShopSetting;
     'home-page': HomePage;
+    'merchant-feed': MerchantFeed;
   };
   globalsSelect: {
     'shop-settings': ShopSettingsSelect<false> | ShopSettingsSelect<true>;
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
+    'merchant-feed': MerchantFeedSelect<false> | MerchantFeedSelect<true>;
   };
   locale: 'uk' | 'ru';
   widgets: {
@@ -171,6 +173,20 @@ export interface Product {
    */
   order?: number | null;
   inStock?: boolean | null;
+  merchant?: {
+    /**
+     * Товар не потрапить у фід Google Merchant
+     */
+    exclude?: boolean | null;
+    /**
+     * Мітки групують товари в кампаніях Google Ads: хіт, новинка, висока маржа…
+     */
+    customLabel0?: string | null;
+    customLabel1?: string | null;
+    customLabel2?: string | null;
+    customLabel3?: string | null;
+    customLabel4?: string | null;
+  };
   /**
    * HEX, наприклад #e3b8c0; порожньо – без палітри (спрей)
    */
@@ -372,6 +388,10 @@ export interface Category {
    * Бренд товарів категорії: у характеристиках і розмітці
    */
   brand?: ('tangle-teezer' | 'invisibobble') | null;
+  /**
+   * Для фіду Google Merchant. Порожньо – як у батьківської категорії.
+   */
+  googleProductCategory?: ('487' | '486' | '8452' | '1483' | '502988' | '171' | '6385') | null;
   /**
    * На сторінці категорії; покупець може перемкнути. Окремі картки зручніші, коли серій 1–2
    */
@@ -737,6 +757,16 @@ export interface ProductsSelect<T extends boolean = true> {
   category?: T;
   order?: T;
   inStock?: T;
+  merchant?:
+    | T
+    | {
+        exclude?: T;
+        customLabel0?: T;
+        customLabel1?: T;
+        customLabel2?: T;
+        customLabel3?: T;
+        customLabel4?: T;
+      };
   color?: T;
   sku?: T;
   fullPrice?: T;
@@ -809,6 +839,7 @@ export interface CategoriesSelect<T extends boolean = true> {
   navTitle?: T;
   navIcon?: T;
   brand?: T;
+  googleProductCategory?: T;
   productView?: T;
   homeProductView?: T;
   showOnHome?: T;
@@ -1065,6 +1096,25 @@ export interface HomePage {
   createdAt?: string | null;
 }
 /**
+ * Товари для Google Merchant Center. Фід складається з каталогу автоматично: ціни, наявність і фото завжди актуальні.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "merchant-feed".
+ */
+export interface MerchantFeed {
+  id: number;
+  /**
+   * Вимкнений фід відповідає «не знайдено», і Google перестає оновлювати товари
+   */
+  enabled?: boolean | null;
+  /**
+   * Вартість доставки, яку Google показує біля ціни. Платить клієнт.
+   */
+  shippingPrice: number;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shop-settings_select".
  */
@@ -1088,6 +1138,17 @@ export interface HomePageSelect<T extends boolean = true> {
         answer?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "merchant-feed_select".
+ */
+export interface MerchantFeedSelect<T extends boolean = true> {
+  enabled?: T;
+  shippingPrice?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

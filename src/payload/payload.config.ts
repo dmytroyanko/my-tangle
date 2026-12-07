@@ -19,6 +19,7 @@ import { Orders } from './collections/Orders'
 import { PaymentMethods } from './collections/PaymentMethods'
 import { TrackingTags } from './collections/TrackingTags'
 import { HomePage } from './globals/HomePage'
+import { MerchantFeed } from './globals/MerchantFeed'
 import { ShopSettings } from './globals/ShopSettings'
 import { globalRevalidatesSite, revalidatesSite } from './hooks/revalidateSite'
 import { requireEnv } from '@/shared/lib/env'
@@ -53,7 +54,7 @@ export default buildConfig({
     Users,
     revalidatesSite(TrackingTags),
   ],
-  globals: [globalRevalidatesSite(ShopSettings), globalRevalidatesSite(HomePage)],
+  globals: [globalRevalidatesSite(ShopSettings), globalRevalidatesSite(HomePage), MerchantFeed],
   editor: lexicalEditor(),
   // Content languages. Keep in sync with src/shared/i18n/routing.ts.
   localization: {

@@ -1,3 +1,4 @@
+export { getMerchantFeed } from './api/getMerchantFeed'
 export { getProductBySlug, type ProductDetailsData } from './api/getProductBySlug'
 export { getProductPaths } from './api/getProductPaths'
 export { getProductsByCategory } from './api/getProductsByCategory'

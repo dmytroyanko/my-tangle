@@ -96,6 +96,33 @@ export const Products: CollectionConfig = {
       admin: { position: 'sidebar' },
     },
     {
+      name: 'merchant',
+      label: 'Google Merchant',
+      type: 'group',
+      admin: { position: 'sidebar' },
+      fields: [
+        {
+          name: 'exclude',
+          label: 'Не показувати в рекламі',
+          type: 'checkbox',
+          defaultValue: false,
+          admin: { description: 'Товар не потрапить у фід Google Merchant' },
+        },
+        // Merchant Center's custom_label_0–4: free text to group products in Google Ads campaigns.
+        ...[0, 1, 2, 3, 4].map((index) => ({
+          name: `customLabel${index}`,
+          label: `Мітка ${index}`,
+          type: 'text' as const,
+          admin: {
+            description:
+              index === 0
+                ? 'Мітки групують товари в кампаніях Google Ads: хіт, новинка, висока маржа…'
+                : undefined,
+          },
+        })),
+      ],
+    },
+    {
       type: 'row',
       fields: [
         {

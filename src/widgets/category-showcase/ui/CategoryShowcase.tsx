@@ -4,7 +4,7 @@ import { CategoryAbout, type CategoryData } from '@/entities/category'
 import { ProductGrid, productListItems, type ProductCardData } from '@/entities/product'
 import { AddToCartButton } from '@/features/add-to-cart'
 import type { Locale } from '@/shared/i18n'
-import { TrackEvent } from '@/shared/ui/track-event'
+import { TrackInView } from '@/shared/ui/track-event'
 
 type Props = {
   category: CategoryData
@@ -18,17 +18,13 @@ export async function CategoryShowcase({ category, products, className }: Props)
   const slug = category.slugs[locale]
   if (!slug) return null
   const titleId = `${slug}-title`
+  const list = {
+    item_list_id: `home-category-${category.id}`,
+    item_list_name: `Home: ${category.title}`,
+  }
 
   return (
     <section aria-labelledby={titleId} className={className}>
-      <TrackEvent
-        name="view_item_list"
-        params={{
-          items: productListItems(products, category.homeProductView),
-          item_list_id: `home-category-${category.id}`,
-          item_list_name: `Home: ${category.title}`,
-        }}
-      />
       <div className="container">
         <header className="mx-auto max-w-2xl text-center">
           <h2 id={titleId} className="text-2xl leading-tight md:text-[1.75rem]">
@@ -39,12 +35,18 @@ export async function CategoryShowcase({ category, products, className }: Props)
           )}
         </header>
 
-        <ProductGrid
-          products={products}
-          buy={<AddToCartButton />}
-          view={category.homeProductView}
+        <TrackInView
+          name="view_item_list"
+          params={{ items: productListItems(products, category.homeProductView, list), ...list }}
           className="mt-8 md:mt-10"
-        />
+        >
+          <ProductGrid
+            products={products}
+            buy={<AddToCartButton />}
+            view={category.homeProductView}
+            list={list}
+          />
+        </TrackInView>
         <CategoryAbout category={category} headingLevel="h3" className="mt-12 md:mt-16" />
       </div>
     </section>

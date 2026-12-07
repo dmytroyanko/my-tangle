@@ -5,12 +5,12 @@ import { useSyncExternalStore } from 'react'
 import { trackEvent } from '@/shared/lib/analytics'
 
 import { cartItem } from './analytics'
+import { MAX_QUANTITY } from './limits'
 import type { CartLine } from './types'
 
 // The cart lives in this browser (localStorage), so it survives reloads and new visits, and other tabs
 // follow changes. Prices in it are only for display: the order takes them from the server.
 const STORAGE_KEY = 'my-tangle-cart'
-export const MAX_QUANTITY = 20
 
 // `ready`: the saved cart has been read (false on the server and before hydration).
 type CartState = { lines: CartLine[]; open: boolean; ready: boolean }

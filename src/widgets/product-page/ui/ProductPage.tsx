@@ -5,6 +5,7 @@ import { CategoryFaq } from '@/entities/category'
 import {
   ProductGrid,
   productItem,
+  productListItems,
   ProductSpecs,
   ProductView,
   type ProductCardData,
@@ -17,7 +18,7 @@ import { productJsonLd } from '@/shared/lib/structured-data'
 import { Breadcrumbs } from '@/shared/ui/breadcrumbs'
 import { JsonLd } from '@/shared/ui/json-ld'
 import { RichText, richTextClassName } from '@/shared/ui/rich-text'
-import { TrackEvent } from '@/shared/ui/track-event'
+import { TrackEvent, TrackInView } from '@/shared/ui/track-event'
 
 type Props = {
   product: ProductDetailsData
@@ -44,6 +45,10 @@ export async function ProductPage({ product, others, path, locale, delivery, bun
   const parent = category.parent
   // The category the product is listed in: the parent of its subcategory, or its own category.
   const root = parent ?? { title: category.title, slug: category.slugs[locale], faq: category.faq }
+  const othersList = {
+    item_list_id: `other-series-${parent?.id ?? category.id}`,
+    item_list_name: `Other series: ${root.title}`,
+  }
 
   return (
     <>
@@ -119,7 +124,13 @@ export async function ProductPage({ product, others, path, locale, delivery, bun
             <h2 id="others-title" className="text-xl md:text-2xl">
               {t('otherSeries', { title: root.title })}
             </h2>
-            <ProductGrid products={others} buy={<AddToCartButton />} className="mt-6 md:mt-8" />
+            <TrackInView
+              name="view_item_list"
+              params={{ items: productListItems(others, 'groups', othersList), ...othersList }}
+              className="mt-6 md:mt-8"
+            >
+              <ProductGrid products={others} buy={<AddToCartButton />} list={othersList} />
+            </TrackInView>
           </section>
         )}
 

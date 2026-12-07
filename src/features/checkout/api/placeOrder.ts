@@ -3,7 +3,13 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { cartTotals, getBundleDiscount, getCartLines, type CartLine } from '@/entities/cart'
+import {
+  cartTotals,
+  getBundleDiscount,
+  getCartLines,
+  MAX_QUANTITY,
+  type CartLine,
+} from '@/entities/cart'
 import { getPaymentMethods } from '@/entities/payment-method'
 import { routing, type Locale } from '@/shared/i18n'
 
@@ -15,8 +21,6 @@ import {
   type CheckoutField,
   type CheckoutForm,
 } from '../model/form'
-
-const MAX_QUANTITY = 20
 
 export type PlaceOrderResult =
   | { ok: true; orderId: number; total: number }

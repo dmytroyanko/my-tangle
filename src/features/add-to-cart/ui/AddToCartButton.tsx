@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 
 import { cartActions } from '@/entities/cart/index.client'
 import { useSelectedVariant } from '@/entities/product/index.client'
+import { rememberList } from '@/shared/lib/analytics'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
 
@@ -11,9 +12,11 @@ import { Button } from '@/shared/ui/button'
 // follows the place: a compact button on cards, a large one on the product page.
 export function AddToCartButton({ size = 'card' }: { size?: 'card' | 'page' }) {
   const t = useTranslations('ProductCard')
-  const { product, variant } = useSelectedVariant()
+  const { product, variant, list } = useSelectedVariant()
 
-  const add = () =>
+  const add = () => {
+    // Bought straight from a list: the cart events credit it.
+    if (list) rememberList(String(variant.id), list)
     cartActions.add({
       productId: variant.id,
       view: {
@@ -27,6 +30,7 @@ export function AddToCartButton({ size = 'card' }: { size?: 'card' | 'page' }) {
         brand: product.brand,
       },
     })
+  }
 
   return (
     <Button

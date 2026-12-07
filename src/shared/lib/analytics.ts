@@ -28,6 +28,7 @@ export type AnalyticsItem = {
 
 export type AnalyticsEvent =
   | 'view_item_list'
+  | 'select_item'
   | 'view_item'
   | 'add_to_cart'
   | 'remove_from_cart'
@@ -52,6 +53,32 @@ const metaEvents: Partial<Record<AnalyticsEvent, string>> = {
   purchase: 'Purchase',
 }
 
+// A product list on the site: a home page block, a category, the other series on a product page.
+export type ItemList = { item_list_id: string; item_list_name: string }
+
+// The list a product was picked from, kept for the session, so its cart and purchase events credit the list
+// (GA4's item list reports).
+const LISTS_KEY = 'my-tangle-item-lists'
+
+function readLists(): Record<string, ItemList> {
+  try {
+    return JSON.parse(sessionStorage.getItem(LISTS_KEY) ?? '{}') ?? {}
+  } catch {
+    return {}
+  }
+}
+
+export function rememberList(itemId: string, list: ItemList) {
+  try {
+    sessionStorage.setItem(LISTS_KEY, JSON.stringify({ ...readLists(), [itemId]: list }))
+  } catch {
+    // Storage blocked: the events go without the list.
+  }
+}
+
+const rememberedList = (itemId: string): ItemList | undefined =>
+  typeof window === 'undefined' ? undefined : readLists()[itemId]
+
 // The tags start after hydration, so an event sent as a page opens can come first: it waits for them, up to
 // 3 s (there are no tags on staging and in development).
 function whenTagsReady(send: () => void, tries = 0) {
@@ -59,11 +86,19 @@ function whenTagsReady(send: () => void, tries = 0) {
   else if (tries < 10) setTimeout(() => whenTagsReady(send, tries + 1), 300)
 }
 
-export function trackEvent(name: AnalyticsEvent, { items, value, ...params }: AnalyticsParams) {
-  if (typeof window === 'undefined' || !items.length) return
+export function trackEvent(
+  name: AnalyticsEvent,
+  { items: eventItems, value, ...params }: AnalyticsParams,
+) {
+  if (typeof window === 'undefined' || !eventItems.length) return
+  // A product picked from a list in this session keeps crediting that list (view, cart, purchase).
+  const items = eventItems.map((item) =>
+    item.item_list_id ? item : { ...rememberedList(item.item_id), ...item },
+  )
   const amount = value ?? items.reduce((sum, item) => sum + item.price * (item.quantity ?? 1), 0)
-  // A list view has no amount.
-  const money = name === 'view_item_list' ? {} : { currency: CURRENCY, value: amount }
+  // List events carry no amount.
+  const money =
+    name === 'view_item_list' || name === 'select_item' ? {} : { currency: CURRENCY, value: amount }
   const metaEvent = metaEvents[name]
 
   whenTagsReady(() => {

@@ -120,11 +120,13 @@ export default async function SlugPage({ params }: Props) {
 
   if (category) {
     const products = await getProductsByCategory(category.id, locale)
+    const itemList = { item_list_id: `category-${category.id}`, item_list_name: category.title }
     const list = (
       <ProductViewSwitch
         products={products}
         eager={3}
         buy={<AddToCartButton />}
+        list={itemList}
         defaultView={category.productView}
         className="mt-8 md:mt-10"
       />
@@ -149,6 +151,7 @@ export default async function SlugPage({ params }: Props) {
             list
           )
         }
+        itemList={itemList}
         path={path}
         locale={locale}
         delivery={<DeliveryInfo />}

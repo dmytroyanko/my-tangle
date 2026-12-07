@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import type { ItemList } from '@/shared/lib/analytics'
 import { cn } from '@/shared/lib/utils'
 
 import { seriesKey } from '../model/seriesKey'
@@ -17,12 +18,14 @@ type Props = {
   // The buy button for every card (see ProductCard).
   buy?: ReactNode
   view?: ProductListView
+  // The list for analytics (select_item and the events after it).
+  list?: ItemList
   className?: string
 }
 
 export type ProductListView = 'groups' | 'grid'
 
-export function ProductGrid({ products, eager = 0, buy, view = 'groups', className }: Props) {
+export function ProductGrid({ products, eager = 0, buy, view = 'groups', list, className }: Props) {
   const cards =
     view === 'grid'
       ? products
@@ -57,6 +60,8 @@ export function ProductGrid({ products, eager = 0, buy, view = 'groups', classNa
             priority={index < eager}
             buy={buy}
             variantIndex={variantIndex}
+            list={list}
+            index={index}
           />
         </li>
       ))}

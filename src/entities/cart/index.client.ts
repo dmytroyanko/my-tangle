@@ -2,7 +2,8 @@
 // server action, so only a reference to it reaches the browser).
 export { getCartLines } from './api/getCartLines'
 export { cartItems } from './model/analytics'
-export { cartActions, MAX_QUANTITY, useCart } from './model/store'
+export { MAX_QUANTITY } from './model/limits'
+export { cartActions, useCart } from './model/store'
 export { cartItemCount, cartTotals } from './model/totals'
 export type { CartLine, CartLineData, CartLineView } from './model/types'
 export { useRefreshCart } from './model/useRefreshCart'

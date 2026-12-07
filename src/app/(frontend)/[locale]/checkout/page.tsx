@@ -25,9 +25,9 @@ export default async function CheckoutPage({ params }: Props) {
   const { locale } = await params
   setRequestLocale(locale)
   const [bundlePercent, legalLinks, payments] = await Promise.all([
-    getBundleDiscount().catch(() => null),
-    getServicePages(locale as Locale).catch(() => ({})),
-    getPaymentMethods(locale as Locale).catch(() => []),
+    getBundleDiscount(),
+    getServicePages(locale as Locale),
+    getPaymentMethods(locale as Locale),
   ])
 
   return (

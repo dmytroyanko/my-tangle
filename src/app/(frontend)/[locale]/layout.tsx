@@ -7,7 +7,7 @@ import React from 'react'
 
 import { getBundleDiscount } from '@/entities/cart'
 import { getTrackingTags, TrackingNoscript, TrackingTags } from '@/entities/tracking-tag'
-import { siteUrl } from '@/shared/config'
+import { isProductionSite, siteUrl } from '@/shared/config'
 import { routing } from '@/shared/i18n'
 import { ScrollToTop } from '@/shared/ui/scroll-to-top'
 import { CartSheet } from '@/widgets/cart-sheet'
@@ -58,12 +58,12 @@ export default async function RootLayout({ children, params }: Props) {
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
   setRequestLocale(locale)
-  // The bundle discount for the cart panel; the site still renders if the database is unavailable.
-  const bundlePercent = await getBundleDiscount().catch(() => null)
+  // No fallbacks on failure: a page without its tags or discount would stay cached as if complete, while a
+  // failed render keeps the previous cached version (or shows the error page).
+  const bundlePercent = await getBundleDiscount()
   const tFooter = await getTranslations('Footer')
-  // Analytics only on the production build, so development visits stay out of the statistics.
-  const trackingTags =
-    process.env.NODE_ENV === 'production' ? await getTrackingTags().catch(() => []) : []
+  // Analytics only on the live shop, so staging and development visits stay out of the statistics.
+  const trackingTags = isProductionSite ? await getTrackingTags() : []
 
   return (
     <html lang={locale} className={openSans.variable} data-scroll-behavior="smooth">

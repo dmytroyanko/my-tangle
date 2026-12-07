@@ -196,7 +196,8 @@ ports), one Postgres with a database per site, and the app. Secrets live only on
 - **Staging**, https://staging.my-tangle.com.ua: open to visitors, closed to search engines by
   `X-Robots-Tag: noindex` on every response (`robots.txt` allows crawling, or crawlers would never see it). The
   admin and the Payload API (except photos, `/api/media/file/`) are behind a password (HTTP basic auth). Telegram is set (the same
-  chats as the shop; the message title starts with `[staging.my-tangle.com.ua]`), SMTP is not.
+  chats as the shop; the message title starts with `[staging.my-tangle.com.ua]`), SMTP is not. Analytics tags
+  from the admin are not rendered here (only at my-tangle.com.ua).
 - **Checks:** `.github/workflows/ci.yml` runs on every pull request into `main`: lint (eslint, steiger), types,
   that `payload-types.ts` and the migrations match the schema (the migrations build an empty database from
   scratch, and a schema change without a migration fails), integration tests against an empty Postgres and the

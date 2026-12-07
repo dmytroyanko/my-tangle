@@ -69,7 +69,7 @@ Rules (enforced by `steiger` in `pnpm lint`):
 - Rich text as plain text: `toPlainText()` from `@/shared/lib/plain-text`.
 - Cart sums and line prices: `CartTotals` and `LinePrice` from the cart entity. Checkout inputs: `FormField`, `inputClassName`, `inputA11y` in `features/checkout/ui/FormField.tsx`.
 - Payment methods: the `payment-methods` collection (name, explanation, on/off, order), read with `getPaymentMethods` (`entities/payment-method`) by the checkout and `DeliveryInfo`; orders store the method and its Ukrainian name. Never list methods in code or messages.
-- Analytics tags: the `tracking-tags` collection (admin group "Маркетинг"), rendered by `entities/tracking-tag` in the frontend layout, production only. Tags are a type and a validated id, never pasted code.
+- Analytics tags: the `tracking-tags` collection (admin group "Маркетинг"), rendered by `entities/tracking-tag` in the frontend layout, only on the live shop (`isProductionSite`: not staging, not `next dev`). Tags are a type and a validated id, never pasted code.
 - Payload fields used by several collections (FAQ question and answer, the SEO `meta` group) live in `src/payload/fields/`.
 - Seed scripts use `byLocale()`, `readSeedFiles()` and `seedPath()` from `src/payload/seed/lib.ts` instead of writing each language and the file loop by hand.
 

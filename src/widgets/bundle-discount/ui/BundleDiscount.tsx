@@ -5,8 +5,7 @@ import { getBundleDiscount } from '@/entities/cart'
 // Bundle offer: discount for ordering Tangle Teezer brushes together with Invisibobble hair ties. Hidden
 // while the offer is off in Shop settings.
 export async function BundleDiscount({ className }: { className?: string }) {
-  // No banner when the settings cannot be read, as in the layout: the page still renders.
-  const percent = await getBundleDiscount().catch(() => null)
+  const percent = await getBundleDiscount()
   if (percent === null) return null
   const t = await getTranslations('BundleDiscount')
 

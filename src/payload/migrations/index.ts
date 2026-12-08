@@ -20,6 +20,7 @@ import * as migration_20261126_151135_catalog_hierarchy from './20261126_151135_
 import * as migration_20261127_144535_payments_tracking_tags from './20261127_144535_payments_tracking_tags';
 import * as migration_20261127_211330_page_is_article from './20261127_211330_page_is_article';
 import * as migration_20261207_160020_merchant_feed from './20261207_160020_merchant_feed';
+import * as migration_20261207_225611_order_notifications from './20261207_225611_order_notifications';
 
 export const migrations = [
   {
@@ -130,6 +131,11 @@ export const migrations = [
   {
     up: migration_20261207_160020_merchant_feed.up,
     down: migration_20261207_160020_merchant_feed.down,
-    name: '20261207_160020_merchant_feed'
+    name: '20261207_160020_merchant_feed',
+  },
+  {
+    up: migration_20261207_225611_order_notifications.up,
+    down: migration_20261207_225611_order_notifications.down,
+    name: '20261207_225611_order_notifications'
   },
 ];

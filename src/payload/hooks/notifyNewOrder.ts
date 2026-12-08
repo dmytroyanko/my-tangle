@@ -1,13 +1,19 @@
+import { createTranslator } from 'next-intl'
 import { after } from 'next/server'
 import type { CollectionAfterChangeHook, Payload } from 'payload'
 
-import { productionUrl, siteUrl } from '@/shared/config'
+import { phones, productionUrl, siteUrl } from '@/shared/config'
+// Not the '@/shared/i18n' index: its navigation needs Next.js, and this file is loaded with the Payload config.
+import { routing, type Locale } from '@/shared/i18n/routing'
 
+import ruEmails from '../../../messages/emails/ru.json'
+import ukEmails from '../../../messages/emails/uk.json'
 import type { Order } from '../payload-types'
 
 // Tells the shop about a new order: a Telegram message to the orders chats (TELEGRAM_BOT_TOKEN and
-// TELEGRAM_ORDERS_CHAT_ID, comma-separated) and an email to every user with "receive orders". A channel that is not set
-// up is skipped, and a failed one is logged: the order is saved either way.
+// TELEGRAM_ORDERS_CHAT_ID, comma-separated) and an email to every user with "receive orders" and to the
+// addresses in the "order notifications" settings. The customer gets a copy by email if they left one. A
+// channel that is not set up is skipped, and a failed one is logged: the order is saved either way.
 //
 // The hook runs inside the create transaction, so the messages go out only after the response (Next.js
 // `after`): the customer does not wait for Telegram or SMTP, and the order is read again first, so a
@@ -36,6 +42,7 @@ async function notify(id: number, payload: Payload) {
     const results = await Promise.allSettled([
       sendTelegram(lines),
       sendEmails(order, lines, payload),
+      sendCustomerEmail(order, payload),
     ])
     for (const result of results)
       if (result.status === 'rejected')
@@ -142,14 +149,25 @@ async function sendTelegram(order: ReturnType<typeof describe>) {
 }
 
 async function sendEmails(doc: Order, order: ReturnType<typeof describe>, payload: Payload) {
-  const { docs } = await payload.find({
-    collection: 'users',
-    where: { receiveOrders: { equals: true } },
-    depth: 0,
-    pagination: false,
-    select: { email: true },
-  })
-  if (!docs.length) return
+  const [{ docs: users }, settings] = await Promise.all([
+    payload.find({
+      collection: 'users',
+      where: { receiveOrders: { equals: true } },
+      depth: 0,
+      pagination: false,
+      select: { email: true },
+    }),
+    payload.findGlobal({ slug: 'order-notifications', depth: 0 }),
+  ])
+  // The admin's list and the users with "receive orders", each address once.
+  const recipients = [
+    ...new Set(
+      [...users.map((user) => user.email), ...(settings.emails ?? []).map((row) => row.email)].map(
+        (email) => email.trim().toLowerCase(),
+      ),
+    ),
+  ]
+  if (!recipients.length) return
   const html = [
     `<h2>${escapeHtml(order.title)}</h2>`,
     `<p>${escapeHtml(order.customer)}<br>${escapeHtml(order.delivery)}</p>`,
@@ -160,8 +178,8 @@ async function sendEmails(doc: Order, order: ReturnType<typeof describe>, payloa
   ].join('')
   // One email per recipient: nobody sees the others' addresses, and one bad address fails only its own.
   const results = await Promise.allSettled(
-    docs.map((user) =>
-      payload.sendEmail({ to: user.email, subject: `${order.title} – ${money(doc.total)}`, html }),
+    recipients.map((to) =>
+      payload.sendEmail({ to, subject: `${order.title} – ${money(doc.total)}`, html }),
     ),
   )
   const failed = results.filter(
@@ -172,4 +190,99 @@ async function sendEmails(doc: Order, order: ReturnType<typeof describe>, payloa
       failed.map((result) => result.reason),
       'Email',
     )
+}
+
+// Email texts are kept apart from messages/{uk,ru}.json, which go to the browser with every page.
+const emailMessages = { uk: ukEmails, ru: ruEmails }
+
+// The customer's copy of the order, in the language they ordered in. Nobody reads replies to EMAIL_FROM, so
+// the email says so and gives the shop's phones.
+async function sendCustomerEmail(order: Order, payload: Payload) {
+  if (!order.email) return
+  const locale: Locale = order.locale === 'ru' ? 'ru' : 'uk'
+  const t = createTranslator({ locale, messages: emailMessages[locale], namespace: 'OrderEmail' })
+  const methodId =
+    typeof order.paymentMethod === 'object' ? order.paymentMethod?.id : order.paymentMethod
+  // The method's name in the customer's language; the order keeps only the Ukrainian one.
+  const method = methodId
+    ? await payload.findByID({
+        collection: 'payment-methods',
+        id: methodId,
+        locale,
+        depth: 0,
+        disableErrors: true,
+      })
+    : null
+  const number = String(order.id)
+  const home = new URL(locale === routing.defaultLocale ? '/' : `/${locale}`, siteUrl).href
+  const greeting = order.firstName ? t('greeting', { name: order.firstName }) : t('greetingNoName')
+  const intro = t('intro', { number, site: siteHost })
+  const items = (order.items ?? []).map((item) => ({
+    name: [item.title, item.variant].filter(Boolean).join(' '),
+    quantity: `${item.quantity} × ${money(item.price)}`,
+    sum: money(item.price * item.quantity),
+  }))
+  // Labelled blocks under the items; empty lines, and blocks left without any, are dropped.
+  const blocks = (
+    [
+      [t('discount'), [order.discount ? money(order.discount) : null]],
+      [t('total'), [money(order.total)]],
+      [
+        t('delivery'),
+        [
+          t('deliveryValue', {
+            city: order.delivery?.city ?? '',
+            warehouse: order.delivery?.warehouse ?? '',
+          }),
+          t('deliveryNote'),
+        ],
+      ],
+      [t('payment'), [method?.title || order.payment, method?.note]],
+      [t('comment'), [order.comment]],
+    ] satisfies [string, (string | null | undefined)[]][]
+  )
+    .map(([label, lines]) => [label, lines.filter((line): line is string => !!line)] as const)
+    .filter(([, lines]) => lines.length > 0)
+  const contacts = t('contacts', { phones: phones.map((phone) => phone.display).join(', ') })
+
+  const html = [
+    '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#222">',
+    `<p>${escapeHtml(greeting)}</p>`,
+    `<p>${escapeHtml(intro).replace(escapeHtml(siteHost), `<a href="${escapeHtml(home)}">${escapeHtml(siteHost)}</a>`)}</p>`,
+    `<h3>${escapeHtml(t('items'))}</h3>`,
+    '<table style="border-collapse:collapse">',
+    ...items.map(
+      (item) =>
+        `<tr><td style="padding:4px 12px 4px 0">${escapeHtml(item.name)}</td>` +
+        `<td style="padding:4px 12px 4px 0;white-space:nowrap">${item.quantity}</td>` +
+        `<td style="padding:4px 0;white-space:nowrap;text-align:right">${item.sum}</td></tr>`,
+    ),
+    '</table>',
+    ...blocks.map(
+      ([label, lines]) =>
+        `<p><b>${escapeHtml(label)}:</b> ${lines.map((line) => escapeHtml(line).replace(/\n/g, '<br>')).join('<br>')}</p>`,
+    ),
+    `<p>${escapeHtml(contacts)}</p>`,
+    `<p style="color:#888;font-size:13px">${escapeHtml(t('automatic'))}</p>`,
+    '</div>',
+  ].join('')
+  // The plain-text part: spam filters mark down HTML-only emails.
+  const text = [
+    greeting,
+    `${intro}\n${home}`,
+    [
+      `${t('items')}:`,
+      ...items.map((item) => `${item.name} – ${item.quantity} = ${item.sum}`),
+    ].join('\n'),
+    ...blocks.map(([label, lines]) => `${label}: ${lines.join('\n')}`),
+    contacts,
+    t('automatic'),
+  ].join('\n\n')
+
+  await payload.sendEmail({
+    to: order.email,
+    subject: t('subject', { number, site: siteHost }),
+    html,
+    text,
+  })
 }

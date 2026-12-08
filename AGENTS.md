@@ -52,7 +52,7 @@ Rules (enforced by `steiger` in `pnpm lint`):
 - Ukrainian (`uk`) is the main language and has no URL prefix. Russian (`ru`) lives under `/ru`. The locale comes only from the URL.
 - Ukrainian is `uk` wherever a language code is required (ISO 639-1): locale codes in code and Payload, `<html lang>`, `hreflang`, feed and API language fields. Everywhere else people read it (UI labels, admin texts, docs, reports, commit messages) it is "UA", the way Ukraine labels it (owner's choice, 2026-12-07); the language switcher shows "UA / RU". Never `ua` as a language code: search engines would not recognize it.
 - The list of locales lives in two places that must match: `src/shared/i18n/routing.ts` and `localization` in `src/payload/payload.config.ts`.
-- UI strings go in `messages/uk.json` and `messages/ru.json`, with the same keys in both. Do not hardcode user-facing text in components.
+- UI strings go in `messages/uk.json` and `messages/ru.json`, with the same keys in both. Do not hardcode user-facing text in components. These files go to the browser with every page, so email texts, needed only on the server, go in `messages/emails/uk.json` and `messages/emails/ru.json`.
 - Internal links use `Link` from `@/shared/i18n`, not `next/link`. The admin (`/admin`) is the exception.
 - Every page sets `alternates` (canonical and hreflang) with `alternates()` from `@/shared/i18n`, and `<html lang>` matches the locale.
 - Payload text that users or search engines see (titles, slugs, descriptions, SEO fields, image alt) is `localized: true`. Prices, variants, SKUs and images are shared across languages.

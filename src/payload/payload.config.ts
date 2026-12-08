@@ -19,6 +19,7 @@ import { PaymentMethods } from './collections/PaymentMethods'
 import { TrackingTags } from './collections/TrackingTags'
 import { HomePage } from './globals/HomePage'
 import { MerchantFeed } from './globals/MerchantFeed'
+import { OrderNotifications } from './globals/OrderNotifications'
 import { ShopSettings } from './globals/ShopSettings'
 import { globalRevalidatesSite, revalidatesSite } from './hooks/revalidateSite'
 import { requireEnv } from '@/shared/lib/env'
@@ -62,7 +63,12 @@ export default buildConfig({
     Users,
     revalidatesSite(TrackingTags),
   ],
-  globals: [globalRevalidatesSite(ShopSettings), globalRevalidatesSite(HomePage), MerchantFeed],
+  globals: [
+    globalRevalidatesSite(ShopSettings),
+    globalRevalidatesSite(HomePage),
+    MerchantFeed,
+    OrderNotifications,
+  ],
   editor: lexicalEditor(),
   // Content languages. Keep in sync with src/shared/i18n/routing.ts.
   localization: {
@@ -94,11 +100,11 @@ export default buildConfig({
     prodMigrations: migrations,
   }),
   sharp,
-  // Emails (new-order notifications, password resets) go through SMTP when SMTP_HOST is set; without it
-  // Payload prints them to the console.
+  // Emails (new orders to the shop and the customer, password resets) go through SMTP when SMTP_HOST is set;
+  // without it Payload prints them to the console.
   email: process.env.SMTP_HOST
     ? nodemailerAdapter({
-        defaultFromAddress: process.env.EMAIL_FROM || 'orders@my-tangle.com.ua',
+        defaultFromAddress: process.env.EMAIL_FROM || 'info@my-tangle.com.ua',
         defaultFromName: 'My-Tangle',
         transportOptions: {
           host: process.env.SMTP_HOST,

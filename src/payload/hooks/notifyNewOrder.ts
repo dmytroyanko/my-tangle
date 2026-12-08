@@ -3,7 +3,8 @@ import { after } from 'next/server'
 import type { CollectionAfterChangeHook, Payload } from 'payload'
 
 import { phones, productionUrl, siteUrl } from '@/shared/config'
-import { absoluteUrl, type Locale } from '@/shared/i18n'
+// Not the '@/shared/i18n' index: its navigation needs Next.js, and this file is loaded with the Payload config.
+import { routing, type Locale } from '@/shared/i18n/routing'
 
 import ruEmails from '../../../messages/emails/ru.json'
 import ukEmails from '../../../messages/emails/uk.json'
@@ -213,7 +214,7 @@ async function sendCustomerEmail(order: Order, payload: Payload) {
       })
     : null
   const number = String(order.id)
-  const home = absoluteUrl(locale, '/')
+  const home = new URL(locale === routing.defaultLocale ? '/' : `/${locale}`, siteUrl).href
   const greeting = order.firstName ? t('greeting', { name: order.firstName }) : t('greetingNoName')
   const intro = t('intro', { number, site: siteHost })
   const items = (order.items ?? []).map((item) => ({

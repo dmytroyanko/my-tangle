@@ -10,9 +10,9 @@ import ukEmails from '../../../messages/emails/uk.json'
 import type { Order } from '../payload-types'
 
 // Tells the shop about a new order: a Telegram message to the orders chats (TELEGRAM_BOT_TOKEN and
-// TELEGRAM_ORDERS_CHAT_ID, comma-separated) and an email to every user with "receive orders". The customer
-// gets a copy by email if they left one. A channel that is not set up is skipped, and a failed one is
-// logged: the order is saved either way.
+// TELEGRAM_ORDERS_CHAT_ID, comma-separated) and an email to every user with "receive orders" and to the
+// addresses in the "order notifications" settings. The customer gets a copy by email if they left one. A
+// channel that is not set up is skipped, and a failed one is logged: the order is saved either way.
 //
 // The hook runs inside the create transaction, so the messages go out only after the response (Next.js
 // `after`): the customer does not wait for Telegram or SMTP, and the order is read again first, so a
@@ -148,14 +148,25 @@ async function sendTelegram(order: ReturnType<typeof describe>) {
 }
 
 async function sendEmails(doc: Order, order: ReturnType<typeof describe>, payload: Payload) {
-  const { docs } = await payload.find({
-    collection: 'users',
-    where: { receiveOrders: { equals: true } },
-    depth: 0,
-    pagination: false,
-    select: { email: true },
-  })
-  if (!docs.length) return
+  const [{ docs: users }, settings] = await Promise.all([
+    payload.find({
+      collection: 'users',
+      where: { receiveOrders: { equals: true } },
+      depth: 0,
+      pagination: false,
+      select: { email: true },
+    }),
+    payload.findGlobal({ slug: 'order-notifications', depth: 0 }),
+  ])
+  // The admin's list and the users with "receive orders", each address once.
+  const recipients = [
+    ...new Set(
+      [...users.map((user) => user.email), ...(settings.emails ?? []).map((row) => row.email)].map(
+        (email) => email.trim().toLowerCase(),
+      ),
+    ),
+  ]
+  if (!recipients.length) return
   const html = [
     `<h2>${escapeHtml(order.title)}</h2>`,
     `<p>${escapeHtml(order.customer)}<br>${escapeHtml(order.delivery)}</p>`,
@@ -166,8 +177,8 @@ async function sendEmails(doc: Order, order: ReturnType<typeof describe>, payloa
   ].join('')
   // One email per recipient: nobody sees the others' addresses, and one bad address fails only its own.
   const results = await Promise.allSettled(
-    docs.map((user) =>
-      payload.sendEmail({ to: user.email, subject: `${order.title} – ${money(doc.total)}`, html }),
+    recipients.map((to) =>
+      payload.sendEmail({ to, subject: `${order.title} – ${money(doc.total)}`, html }),
     ),
   )
   const failed = results.filter(

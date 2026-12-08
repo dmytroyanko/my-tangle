@@ -21,6 +21,7 @@ import * as migration_20261127_144535_payments_tracking_tags from './20261127_14
 import * as migration_20261127_211330_page_is_article from './20261127_211330_page_is_article';
 import * as migration_20261207_160020_merchant_feed from './20261207_160020_merchant_feed';
 import * as migration_20261207_225611_order_notifications from './20261207_225611_order_notifications';
+import * as migration_20261208_215711_shop_settings_order_emails from './20261208_215711_shop_settings_order_emails';
 
 export const migrations = [
   {
@@ -136,6 +137,11 @@ export const migrations = [
   {
     up: migration_20261207_225611_order_notifications.up,
     down: migration_20261207_225611_order_notifications.down,
-    name: '20261207_225611_order_notifications'
+    name: '20261207_225611_order_notifications',
+  },
+  {
+    up: migration_20261208_215711_shop_settings_order_emails.up,
+    down: migration_20261208_215711_shop_settings_order_emails.down,
+    name: '20261208_215711_shop_settings_order_emails'
   },
 ];

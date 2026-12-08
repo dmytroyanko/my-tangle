@@ -107,13 +107,11 @@ export interface Config {
     'shop-settings': ShopSetting;
     'home-page': HomePage;
     'merchant-feed': MerchantFeed;
-    'order-notifications': OrderNotification;
   };
   globalsSelect: {
     'shop-settings': ShopSettingsSelect<false> | ShopSettingsSelect<true>;
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'merchant-feed': MerchantFeedSelect<false> | MerchantFeedSelect<true>;
-    'order-notifications': OrderNotificationsSelect<false> | OrderNotificationsSelect<true>;
   };
   locale: 'uk' | 'ru';
   widgets: {
@@ -1061,6 +1059,12 @@ export interface ShopSetting {
    */
   bundleDiscountEnabled?: boolean | null;
   bundleDiscountPercent: number;
+  orderEmails?:
+    | {
+        email: string;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1117,23 +1121,6 @@ export interface MerchantFeed {
   createdAt?: string | null;
 }
 /**
- * Адреси, на які приходить лист про кожне нове замовлення. Користувачі адмінки з позначкою «Приймати замовлення» отримують його й так.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "order-notifications".
- */
-export interface OrderNotification {
-  id: number;
-  emails?:
-    | {
-        email: string;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "shop-settings_select".
  */
@@ -1141,6 +1128,12 @@ export interface ShopSettingsSelect<T extends boolean = true> {
   discountPercent?: T;
   bundleDiscountEnabled?: T;
   bundleDiscountPercent?: T;
+  orderEmails?:
+    | T
+    | {
+        email?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1168,21 +1161,6 @@ export interface HomePageSelect<T extends boolean = true> {
 export interface MerchantFeedSelect<T extends boolean = true> {
   enabled?: T;
   shippingPrice?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "order-notifications_select".
- */
-export interface OrderNotificationsSelect<T extends boolean = true> {
-  emails?:
-    | T
-    | {
-        email?: T;
-        id?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

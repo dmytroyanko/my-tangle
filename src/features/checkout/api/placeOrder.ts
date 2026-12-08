@@ -87,8 +87,9 @@ export async function placeOrder(input: {
     items.some((item) => byProduct.get(item.productId)?.price !== item.price)
   if (changed) return { ok: false, reason: 'cartChanged' }
 
-  const totals = cartTotals(lines, await getBundleDiscount().catch(() => null))
   try {
+    // Without the bundle discount the order would cost more than the cart showed: it fails instead.
+    const totals = cartTotals(lines, await getBundleDiscount())
     const payload = await getPayload({ config })
     const order = await payload.create({
       collection: 'orders',

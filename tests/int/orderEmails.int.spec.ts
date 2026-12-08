@@ -109,8 +109,8 @@ describe('order emails', () => {
     )
     // The manager again, in other case, to check that every address gets one email.
     await payload.updateGlobal({
-      slug: 'order-notifications',
-      data: { emails: [{ email: MANAGER.toUpperCase() }, { email: LISTED }] },
+      slug: 'shop-settings',
+      data: { orderEmails: [{ email: MANAGER.toUpperCase() }, { email: LISTED }] },
     })
   })
 
@@ -126,7 +126,7 @@ describe('order emails', () => {
     if (!payload) return
     await payload.delete({ collection: 'orders', where: { phone: { equals: PHONE } } })
     for (const { collection, id } of created) await payload.delete({ collection, id })
-    await payload.updateGlobal({ slug: 'order-notifications', data: { emails: [] } })
+    await payload.updateGlobal({ slug: 'shop-settings', data: { orderEmails: [] } })
   })
 
   it('sends the customer a copy of the order in Ukrainian, as HTML and text', async () => {
@@ -177,6 +177,13 @@ describe('order emails', () => {
 
     expect(String(email.html)).not.toContain('<script>')
     expect(String(email.html)).toContain('&lt;script&gt;')
+  })
+
+  it("keeps the managers' addresses out of the public shop settings", async () => {
+    const settings = await payload.findGlobal({ slug: 'shop-settings', overrideAccess: false })
+
+    expect(settings.bundleDiscountPercent).toBeTypeOf('number')
+    expect(JSON.stringify(settings)).not.toContain(LISTED)
   })
 
   it('does not fail the order when sending fails, and logs the error', async () => {

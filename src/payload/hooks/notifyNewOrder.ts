@@ -157,14 +157,15 @@ async function sendEmails(doc: Order, order: ReturnType<typeof describe>, payloa
       pagination: false,
       select: { email: true },
     }),
-    payload.findGlobal({ slug: 'order-notifications', depth: 0 }),
+    payload.findGlobal({ slug: 'shop-settings', depth: 0 }),
   ])
   // The admin's list and the users with "receive orders", each address once.
   const recipients = [
     ...new Set(
-      [...users.map((user) => user.email), ...(settings.emails ?? []).map((row) => row.email)].map(
-        (email) => email.trim().toLowerCase(),
-      ),
+      [
+        ...users.map((user) => user.email),
+        ...(settings.orderEmails ?? []).map((row) => row.email),
+      ].map((email) => email.trim().toLowerCase()),
     ),
   ]
   if (!recipients.length) return

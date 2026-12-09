@@ -1075,6 +1075,35 @@ export interface ShopSetting {
 export interface HomePage {
   id: number;
   /**
+   * Блок під категоріями на головній; без пунктів блок не показується
+   */
+  features?: {
+    title?: string | null;
+    intro?: string | null;
+    items?:
+      | {
+          icon: 'teeth' | 'gentle' | 'hair' | 'water' | 'colours' | 'award' | 'original';
+          title: string;
+          text: {
+            root: {
+              type: string;
+              children: {
+                type: any;
+                version: number;
+                [k: string]: unknown;
+              }[];
+              direction: ('ltr' | 'rtl') | null;
+              format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+              indent: number;
+              version: number;
+            };
+            [k: string]: unknown;
+          };
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
    * Блок під категоріями на головній; порожньо – блок не показується
    */
   faq?:
@@ -1143,6 +1172,20 @@ export interface ShopSettingsSelect<T extends boolean = true> {
  * via the `definition` "home-page_select".
  */
 export interface HomePageSelect<T extends boolean = true> {
+  features?:
+    | T
+    | {
+        title?: T;
+        intro?: T;
+        items?:
+          | T
+          | {
+              icon?: T;
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+      };
   faq?:
     | T
     | {

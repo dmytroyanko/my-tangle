@@ -22,6 +22,7 @@ import * as migration_20261127_211330_page_is_article from './20261127_211330_pa
 import * as migration_20261207_160020_merchant_feed from './20261207_160020_merchant_feed';
 import * as migration_20261207_225611_order_notifications from './20261207_225611_order_notifications';
 import * as migration_20261208_215711_shop_settings_order_emails from './20261208_215711_shop_settings_order_emails';
+import * as migration_20261209_195227_home_features from './20261209_195227_home_features';
 
 export const migrations = [
   {
@@ -142,6 +143,11 @@ export const migrations = [
   {
     up: migration_20261208_215711_shop_settings_order_emails.up,
     down: migration_20261208_215711_shop_settings_order_emails.down,
-    name: '20261208_215711_shop_settings_order_emails'
+    name: '20261208_215711_shop_settings_order_emails',
+  },
+  {
+    up: migration_20261209_195227_home_features.up,
+    down: migration_20261209_195227_home_features.down,
+    name: '20261209_195227_home_features'
   },
 ];

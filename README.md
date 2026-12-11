@@ -71,7 +71,7 @@ Pages in code whose path differs by language are served from one folder named af
 
 Admin accounts (`users`) have a role: **admin** (everything, including users and Shop settings) or **content editor** (products, categories, pages, photos), plus two rights for orders: **view orders** and **receive orders** (view, change the status and get an email about every new order). Rights are set by an admin; the first account created becomes an admin, and the last admin cannot lose the role or be deleted. Drafts and version history of products and pages are visible only to admins and content editors.
 
-A new order sends a Telegram message to the orders chats (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_ORDERS_CHAT_ID`: one or more chat ids, comma-separated) and an email to every user with "receive orders" and to the addresses in the admin's "Сповіщення про замовлення" settings; a customer who left an email gets a copy of the order in their language, from `EMAIL_FROM` (info@my-tangle.com.ua). SMTP settings are in `.env`; without them Payload prints emails to the console. Notifications go out after the response, so the customer never waits for them; a channel that is not set up is skipped, and the order is saved either way. To find the chat id, write to the bot and open `https://api.telegram.org/bot<token>/getUpdates`.
+A new order sends a Telegram message to the orders chats (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_ORDERS_CHAT_ID`: one or more chat ids, comma-separated) and an email to every user with "receive orders" and to the addresses in the admin's settings ("Налаштування" → "Emails для замовлень"); a customer who left an email gets a copy of the order in their language, from `EMAIL_FROM` (info@my-tangle.com.ua). SMTP settings are in `.env`; without them Payload prints emails to the console. Notifications go out after the response, so the customer never waits for them; a channel that is not set up is skipped, and the order is saved either way. To find the chat id, write to the bot and open `https://api.telegram.org/bot<token>/getUpdates`.
 
 ## Analytics tags
 
@@ -141,7 +141,7 @@ PAGE=kak-myt-tangle-teezer pnpm payload run src/payload/seed/pages.ts  # one pag
 
 Animated GIFs are stored as animated WebP, at most 640px wide (about 300 KB).
 
-The questions under the catalog on the home page (care tips shared by every brush) are the "Головна сторінка" global in the admin. Category descriptions have no care section: care is a question in each category's FAQ. Seed them from `src/payload/seed/home.json`:
+The "Why Tangle Teezer" block (a short brand story and the features as cards, from the manufacturer's site) and the questions under the catalog on the home page (care tips shared by every brush) are the "Головна сторінка" global in the admin. Category descriptions have no care section: care is a question in each category's FAQ. Seed them from `src/payload/seed/home.json`:
 
 ```bash
 pnpm payload run src/payload/seed/home.ts

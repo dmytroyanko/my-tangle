@@ -7,7 +7,8 @@ import desktopImage from './images/hero-desktop.jpg'
 
 // Home page banner, as wide as the page container. Phones show the products cropped from the wide photo
 // to 4:3, with the text below; tablets the whole photo with the text below; from lg the text sits on the
-// empty wall in the right part of the photo.
+// empty wall in the right part of the photo. From md the photo's own ratio is set explicitly: `aspect-auto`
+// would drop the one the browser takes from width/height, and the banner would push the page down on load.
 export async function HomeHero() {
   const t = await getTranslations('HomeHero')
 
@@ -20,7 +21,7 @@ export async function HomeHero() {
           sizes="(min-width: 80rem) 76rem, 100vw"
           loading="eager"
           fetchPriority="high"
-          className="block aspect-[4/3] h-auto w-full rounded-xl object-cover object-[37%_50%] sm:aspect-[16/9] md:aspect-auto"
+          className="block aspect-[4/3] h-auto w-full rounded-xl object-cover object-[37%_50%] sm:aspect-[16/9] md:aspect-[2977/1332]"
         />
 
         <div className="@container flex flex-col items-center py-8 text-center md:py-10 lg:absolute lg:inset-y-0 lg:right-0 lg:w-[38%] lg:justify-center lg:px-4 lg:py-0">

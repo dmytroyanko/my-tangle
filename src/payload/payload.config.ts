@@ -19,7 +19,6 @@ import { PaymentMethods } from './collections/PaymentMethods'
 import { TrackingTags } from './collections/TrackingTags'
 import { HomePage } from './globals/HomePage'
 import { MerchantFeed } from './globals/MerchantFeed'
-import { OrderNotifications } from './globals/OrderNotifications'
 import { ShopSettings } from './globals/ShopSettings'
 import { globalRevalidatesSite, revalidatesSite } from './hooks/revalidateSite'
 import { requireEnv } from '@/shared/lib/env'
@@ -47,6 +46,9 @@ export default buildConfig({
         { rel: 'icon', type: 'image/png', url: '/icon.png', sizes: '134x134' },
       ],
     },
+    components: {
+      afterNavLinks: ['/payload/components/SettingsNavLink#SettingsNavLink'],
+    },
     importMap: {
       // Custom admin component paths are resolved from src/.
       baseDir: path.resolve(dirname, '..'),
@@ -63,12 +65,7 @@ export default buildConfig({
     Users,
     revalidatesSite(TrackingTags),
   ],
-  globals: [
-    globalRevalidatesSite(ShopSettings),
-    globalRevalidatesSite(HomePage),
-    MerchantFeed,
-    OrderNotifications,
-  ],
+  globals: [globalRevalidatesSite(ShopSettings), globalRevalidatesSite(HomePage), MerchantFeed],
   editor: lexicalEditor(),
   // Content languages. Keep in sync with src/shared/i18n/routing.ts.
   localization: {

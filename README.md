@@ -210,7 +210,9 @@ ports), one Postgres with a database per site, and the app. Secrets live only on
   HIT`); nothing is prerendered at build time, as the build has no database. Saving anything the site shows in
   the admin marks every page stale (`src/payload/hooks/revalidateSite.ts`), and each is rendered again on its next
   visit. Changes made by seed scripts reach the site within an hour, or at once after a restart. The cache is
-  capped at 256 MB in memory (`next.config.ts`) and starts empty after every deploy.
+  capped at 256 MB in memory (`next.config.ts`) and starts empty after every deploy. The deploy then renders
+  every sitemap page once (`deploy/warm-cache.sh`, about 2 min) and fails if any page is not a 200;
+  after restarting the app by hand, run `deploy/warm-cache.sh https://staging.my-tangle.com.ua`.
 - **Google Merchant feeds:** https://my-tangle.com.ua/feeds/google-merchant.xml (Ukrainian) and
   `…/google-merchant-ru.xml` (Russian), the addresses to add in Merchant Center as scheduled fetches. Built from
   the catalog on every fetch; settings and the links are in the admin (Маркетинг → Фід Google Merchant).

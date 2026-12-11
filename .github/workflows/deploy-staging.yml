@@ -49,3 +49,7 @@ jobs:
           ssh "deploy@$HOST" 'cd /opt/my-tangle && docker compose up -d --remove-orphans \
             && docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile \
             && docker image prune -f'
+
+      # The page cache starts empty after a restart: render every page before visitors and crawlers come.
+      - name: Warm the page cache
+        run: deploy/warm-cache.sh https://staging.my-tangle.com.ua

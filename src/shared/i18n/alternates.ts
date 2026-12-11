@@ -1,5 +1,3 @@
-import type { Metadata } from 'next'
-
 import { getPathname } from './navigation'
 import { routing, type Locale } from './routing'
 
@@ -8,7 +6,7 @@ import { routing, type Locale } from './routing'
 export function alternates(
   locale: string,
   paths: string | Partial<Record<Locale, string>>,
-): Metadata['alternates'] {
+): { canonical: string; languages: Record<string, string> } | undefined {
   const pathFor = (l: Locale) => (typeof paths === 'string' ? paths : paths[l])
   const languages: Record<string, string> = {}
 

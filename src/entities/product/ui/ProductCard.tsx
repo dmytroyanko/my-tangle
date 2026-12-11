@@ -86,9 +86,13 @@ export function ProductCard({ product, priority = false, buy, variantIndex, list
       <h3 className={cn('mt-3 text-sm leading-snug font-semibold @2xs:text-base', muted)}>
         <Link href={link} onClick={select} className="hover:underline">
           {product.title}
-          {/* In the link, so each colour card's link names its colour (or size). */}
+          {/* In the link, so each colour card's link names its colour (or size). The space keeps the two
+              apart in the page text (snippets, screen readers); the block span hides it on screen. */}
           {single && product.variants.length > 1 && (
-            <span className="block font-normal text-muted-foreground">{variant.name}</span>
+            <>
+              {' '}
+              <span className="block font-normal text-muted-foreground">{variant.name}</span>
+            </>
           )}
         </Link>
       </h3>

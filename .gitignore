@@ -51,4 +51,5 @@ node_modules/
 
 # IDE / OS
 .idea/
+.openidea/
 .DS_Store
